@@ -7,13 +7,16 @@
 <title>Sample 3D sale page: made-up 12 ft dump trailer</title>
 <meta name="description" content="A demonstration 3D sale page. The product is made up and is not for sale.">
 <script>
+/* Embed mode: inside an iframe, or ?embed=1. Set before first paint so nothing flashes. */
+(function(){var e=/[?&]embed=1(&|$)/.test(location.search);try{if(window.self!==window.top)e=true}catch(_){e=true}
+if(e)document.documentElement.classList.add('embed')})();
 /* ===== EDIT ME: everything a new listing changes, except the model ===== */
 window.LISTING = {
   title: "Samplecraft ST-12 Dump Trailer",
   sub: "12 ft hydraulic dump trailer, tandem axle",
   price: "$8,450", priceNote: "sample price",
   contact: "", // seller email or "tel:+1..." ; blank hides the button
-  specs: [["Box","12 ft long x 82 in wide x 24 in sides"],["Axles","Two, electric brakes"],["Lift","Scissor hoist, 12 V pump"],["Coupler","2-5/16 in ball"],["Rear gate","Two swing doors"],["Condition","Made-up sample"]],
+  specs: [["Box","12 ft long x 82 in wide x 24 in sides"],["Axles","Two, electric brakes"],["Lift","Scissor hoist, 12 V pump"],["Coupler","2-5/16 in ball"],["Rear gate","Two swing doors"],["Finish","Cardinal red, black, forest green or galvanized (sample colors)"],["Condition","Made-up sample"]],
   parts: {
     box:["Dump box","Steel floor and 24 in sides with top rail and stake pockets."],
     gates:["Rear doors","Two swing doors on side hinges, held by a latch bar."],
@@ -33,40 +36,74 @@ window.LISTING = {
 .note{background:#ffc400;padding:6px 16px;font-weight:700;text-align:center}
 header{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between;background:#141b22;color:#fff;padding:12px 20px}
 h1{font-size:1.4rem;margin:0}header p{margin:0;color:#c3ccd5}.price{font-size:1.8rem;font-weight:800;color:#ffc400}.price small{font-size:.8rem;color:#c3ccd5;margin-left:6px}
-#stage{position:relative;height:68vh;min-height:360px;background:#dfe5ea}canvas{display:block;touch-action:none}
-#tools{position:absolute;left:10px;bottom:10px;right:10px;display:flex;flex-wrap:wrap;gap:8px}
+#stage{position:relative;height:68vh;min-height:360px;background:#dfe5ea;overflow:hidden}canvas{display:block;touch-action:none}
 button,.cta{font:600 .95rem system-ui,sans-serif;padding:10px 14px;border-radius:10px;border:1px solid #b9c2cb;background:#fff;color:#10151a;cursor:pointer;text-decoration:none}
 button[aria-pressed=true]{background:#173ea6;color:#fff;border-color:#173ea6}
 :focus-visible{outline:3px solid #d97706;outline-offset:2px}
-#card{position:absolute;top:10px;left:10px;max-width:280px;background:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 4px 18px #0003}
+#badge{position:absolute;top:10px;left:10px;background:#ffc400;color:#10151a;border-radius:8px;padding:3px 9px;font:700 .75rem/1.4 system-ui,sans-serif;pointer-events:none;box-shadow:0 2px 8px #0002}
+#card{position:absolute;top:42px;left:10px;max-width:min(280px,calc(100% - 20px));background:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 4px 18px #0003}
 #card[hidden]{display:none}#card h2{font-size:1rem;margin:0 0 4px}#card p{margin:0}
 #hint{position:absolute;top:10px;right:10px;background:#141b22cc;color:#fff;border-radius:20px;padding:4px 12px;font-size:.85rem;pointer-events:none}
+#bottom{position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none}
+#bottom>*{pointer-events:auto}
+#scaleTag{align-self:flex-end;background:#141b22cc;color:#fff;border-radius:8px;padding:3px 8px;font-size:.75rem;pointer-events:none}
+#scaleTag[hidden]{display:none}
+#tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:100%;background:#ffffffd9;border-radius:14px;padding:8px;box-shadow:0 4px 18px #0002}
+#finishes{display:flex;gap:7px;align-items:center;padding-right:10px;margin-right:2px;border-right:1px solid #c9d0d6}
+#finishes span{font:600 .8rem system-ui,sans-serif;color:#334}
+.chip{width:32px;height:32px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #8a939c;padding:0;flex:none}
+.chip[aria-pressed=true]{box-shadow:0 0 0 3px #173ea6;border-color:#fff}
 main{max-width:860px;margin:auto;padding:16px}.row{display:flex;flex-wrap:wrap;gap:8px}
 table{border-collapse:collapse;width:100%;background:#fff}th,td{text-align:left;padding:9px 12px;border-bottom:1px solid #e2e6ea}th{width:30%}
 .cta{display:inline-block;background:#0b7a37;border-color:#0b7a37;color:#fff;margin-top:14px}
-@media(max-width:600px){#hint{display:none}#stage{height:62vh}button{padding:8px 10px;font-size:.85rem}}
+.photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin:12px 0}
+.photos div{background:#d5dae0;border-radius:10px;min-height:110px;display:flex;align-items:center;justify-content:center;color:#4a5560;font:600 .85rem system-ui,sans-serif;text-align:center;padding:12px}
+/* compact controls: small screens */
+@media(max-width:700px){#hint,#finishes span{display:none}#stage{height:62vh}
+  #tools{gap:6px;padding:6px}#tools button:not(.chip){padding:6px 9px;font-size:.8rem}.chip{width:28px;height:28px}#finishes{gap:6px;padding-right:8px}}
+/* embed mode: stage only, fills the iframe */
+html.embed,html.embed body{height:100%;overflow:hidden;background:#dfe5ea}
+html.embed .note,html.embed header,html.embed main,html.embed #hint{display:none}
+html.embed #stage{width:100%;height:100%;min-height:0}
+html.embed #finishes span{display:none}
+html.embed #tools{gap:6px;padding:6px}html.embed #tools button:not(.chip){padding:6px 9px;font-size:.8rem}
+html.embed .chip{width:28px;height:28px}html.embed #finishes{gap:6px;padding-right:8px}
+html.embed #card{padding:8px 10px;font-size:.85rem;max-width:min(240px,calc(100% - 20px))}
 </style>
 </head>
 <body>
 <div class="note">SAMPLE PAGE: this trailer is made up. Nothing here is for sale.</div>
 <header><div><h1 id="title"></h1><p id="sub"></p></div><div class="price" id="price"></div></header>
 <div id="stage">
+  <div id="badge">SAMPLE MODEL — made up, not for sale</div>
   <div id="hint">Drag to spin · scroll or pinch to zoom · tap a part</div>
   <div id="card" hidden aria-live="polite"><h2></h2><p></p></div>
-  <div id="tools">
-    <button id="dump" aria-pressed="false">Raise the bed</button>
-    <button id="apart" aria-pressed="false">Take it apart</button>
-    <button id="spin" aria-pressed="false">Auto-spin</button>
-    <button id="reset">Reset view</button>
+  <div id="bottom">
+    <div id="scaleTag">Figure is 6 ft tall, for scale</div>
+    <div id="tools">
+      <div id="finishes" role="group" aria-label="Paint finish"><span>Finish</span></div>
+      <button id="dump" aria-pressed="false">Raise the bed</button>
+      <button id="apart" aria-pressed="false">Take it apart</button>
+      <button id="spin" aria-pressed="false">Auto-spin</button>
+      <button id="scale" aria-pressed="true">Hide size figure</button>
+      <button id="reset">Reset view</button>
+    </div>
   </div>
 </div>
 <main>
-  <h2>Parts</h2><div class="row" id="parts"></div>
-  <h2>Details</h2><table id="specs"></table>
   <p>A real listing shows the seller's own photos here. The 3D model is a drawing, not proof of condition.</p>
+  <div class="photos" aria-hidden="true">
+    <div>Seller photo 1<br>(front 3/4)</div>
+    <div>Seller photo 2<br>(side)</div>
+    <div>Seller photo 3<br>(bed / hoist)</div>
+  </div>
+  <h2>Details</h2>
+  <table id="specs"></table>
   <div id="contact"></div>
+  <h2>Parts</h2>
+  <div class="row" id="parts"></div>
 </main>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
 <script>
 /* page text works even if 3D fails to load */
 (function(){const L=window.LISTING,$=id=>document.getElementById(id);
@@ -75,7 +112,7 @@ const s=document.createElement('small');s.textContent=L.priceNote;$('price').app
 for(const [k,v] of L.specs){const r=$('specs').insertRow(),h=document.createElement('th');h.scope='row';h.textContent=k;r.append(h);r.insertCell().textContent=v}
 if(L.contact){const a=document.createElement('a');a.className='cta';a.href=L.contact.includes(':')?L.contact:'mailto:'+L.contact;a.textContent='Contact the seller';$('contact').append(a)}
 for(const [id,[name]] of Object.entries(L.parts)){const b=document.createElement('button');b.textContent=name;b.dataset.part=id;$('parts').append(b)}
-addEventListener('error',e=>{if(e.target.tagName==='SCRIPT'||!window.ready){$('hint').textContent='3D view could not load on this device'}},true);
+addEventListener('error',e=>{if(e.target.tagName==='SCRIPT'||!window.ready){const h=$('hint');h.textContent='3D view could not load on this device';h.style.display='block'}},true);
 })();
 </script>
 <script type="module">
@@ -85,45 +122,146 @@ import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 
 const $=id=>document.getElementById(id),stage=$('stage'),L=window.LISTING;
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.domElement.setAttribute('aria-label','3D model of the trailer. Use the part buttons below for descriptions.');
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+renderer.domElement.setAttribute('aria-label','3D model of the trailer. Use the buttons to change the finish, raise the bed or take it apart.');
 stage.prepend(renderer.domElement);
-const scene=new THREE.Scene();scene.background=new THREE.Color(0xdfe5ea);scene.fog=new THREE.Fog(0xdfe5ea,16,34);
-scene.environment=new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.6;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xcfd6dc);scene.fog=new THREE.Fog(0xcfd6dc,16,34);
+const pmrem=new THREE.PMREMGenerator(renderer);
+scene.environment=pmrem.fromScene(new RoomEnvironment(),.02).texture;scene.environmentIntensity=.9;pmrem.dispose();
 const camera=new THREE.PerspectiveCamera(38,1,.1,100),controls=new OrbitControls(camera,renderer.domElement);
 controls.enableDamping=true;controls.maxPolarAngle=1.52;controls.minDistance=2.5;controls.maxDistance=18;controls.autoRotateSpeed=1.2;
-const sun=new THREE.DirectionalLight(0xffffff,1.8);sun.position.set(4,8,5);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
-Object.assign(sun.shadow.camera,{left:-6,right:6,top:6,bottom:-6});sun.shadow.bias=-.0004;scene.add(sun);
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(80,80),new THREE.MeshStandardMaterial({color:0xc9cbc6,roughness:1}));
+const sun=new THREE.DirectionalLight(0xfff3e0,2.1);sun.position.set(4,8,5);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-6,right:6,top:6,bottom:-6});sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.0004;scene.add(sun);
+scene.add(new THREE.HemisphereLight(0xe8eef4,0x6a5a48,.45));
+const fill=new THREE.DirectionalLight(0xb8c8e0,.35);fill.position.set(-6,3,-4);scene.add(fill);
+
+/* ---- procedural PBR maps: drawn on canvas at load, no image files ---- */
+function canvasTex(size,draw,opts={}){
+  const c=document.createElement('canvas');c.width=c.height=size;const ctx=c.getContext('2d');draw(ctx,size);
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;
+  t.colorSpace=opts.data?THREE.NoColorSpace:THREE.SRGBColorSpace;
+  if(opts.repeat)t.repeat.set(opts.repeat,opts.repeat);
+  return t;
+}
+function noise(ctx,s,a=.08){
+  const d=ctx.getImageData(0,0,s,s),p=d.data;
+  for(let i=0;i<p.length;i+=4){const n=(Math.random()-.5)*a*255;p[i]+=n;p[i+1]+=n;p[i+2]+=n}
+  ctx.putImageData(d,0,0);
+}
+// paint: near-white base so the finish color stays true; faint spray mottling
+const paintMap=canvasTex(512,(ctx,s)=>{
+  ctx.fillStyle='#f2f2f2';ctx.fillRect(0,0,s,s);
+  for(let i=0;i<1800;i++){ctx.fillStyle=`rgba(0,0,0,${.012+Math.random()*.025})`;ctx.beginPath();ctx.arc(Math.random()*s,Math.random()*s,2+Math.random()*6,0,6.28);ctx.fill()}
+  noise(ctx,s,.04);
+},{repeat:2});
+const paintRough=canvasTex(512,(ctx,s)=>{
+  ctx.fillStyle='#b0b0b0';ctx.fillRect(0,0,s,s);
+  for(let i=0;i<900;i++){const v=160+Math.random()*50|0;ctx.fillStyle=`rgb(${v},${v},${v})`;ctx.fillRect(Math.random()*s,Math.random()*s,1+Math.random()*3,1+Math.random()*3)}
+},{data:true,repeat:2});
+const paintNormal=canvasTex(512,(ctx,s)=>{
+  ctx.fillStyle='#8080ff';ctx.fillRect(0,0,s,s);
+  for(let i=0;i<2400;i++){const v=118+Math.random()*20|0;ctx.fillStyle=`rgb(${v},${v},255)`;ctx.fillRect(Math.random()*s,Math.random()*s,1,1)}
+},{data:true,repeat:2});
+// brushed steel
+const steelTex={
+  map:canvasTex(512,(ctx,s)=>{
+    for(let x=0;x<s;x++){const v=205+Math.sin(x*.35)*14+Math.sin(x*1.7)*6+Math.random()*10;ctx.fillStyle=`rgb(${v|0},${(v+3)|0},${(v+6)|0})`;ctx.fillRect(x,0,1,s)}
+    noise(ctx,s,.05);
+  },{repeat:3}),
+  rough:canvasTex(512,(ctx,s)=>{
+    for(let x=0;x<s;x++){const v=175+Math.sin(x*.5)*20+Math.random()*18;ctx.fillStyle=`rgb(${v|0},${v|0},${v|0})`;ctx.fillRect(x,0,1,s)}
+  },{data:true,repeat:3}),
+  normal:canvasTex(512,(ctx,s)=>{
+    ctx.fillStyle='#8080ff';ctx.fillRect(0,0,s,s);
+    for(let x=0;x<s;x+=2){const r=120+Math.sin(x*.4)*20|0;ctx.fillStyle=`rgb(${r},128,255)`;ctx.fillRect(x,0,1,s)}
+  },{data:true,repeat:3})
+};
+// diamond plate floor
+const plateMap=canvasTex(512,(ctx,s)=>{
+  ctx.fillStyle='#8f969c';ctx.fillRect(0,0,s,s);const step=64;
+  for(let y=0;y<s;y+=step)for(let x=0;x<s;x+=step){const ox=(Math.floor(y/step)%2)*step/2;
+    ctx.save();ctx.translate(x+ox+step/2,y+step/2);ctx.rotate(.7);
+    ctx.fillStyle='#b4bbc1';ctx.beginPath();ctx.moveTo(-18,0);ctx.lineTo(-6,-8);ctx.lineTo(18,0);ctx.lineTo(-6,8);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#6f767c';ctx.beginPath();ctx.moveTo(-16,1);ctx.lineTo(-6,7);ctx.lineTo(14,1);ctx.closePath();ctx.fill();
+    ctx.restore()}
+  noise(ctx,s,.04);
+},{repeat:4});
+const plateRough=canvasTex(256,(ctx,s)=>{
+  ctx.fillStyle='#8a8a8a';ctx.fillRect(0,0,s,s);
+  for(let i=0;i<200;i++){ctx.fillStyle='#bbb';ctx.beginPath();ctx.arc(Math.random()*s,Math.random()*s,3,0,6.28);ctx.fill()}
+},{data:true,repeat:4});
+const rubberMap=canvasTex(512,(ctx,s)=>{
+  ctx.fillStyle='#1a1a1a';ctx.fillRect(0,0,s,s);
+  for(let y=0;y<s;y+=8){ctx.fillStyle=y%16===0?'#111':'#222';ctx.fillRect(0,y,s,5)}
+  for(let x=0;x<s;x+=32){ctx.fillStyle='#0c0c0c';ctx.fillRect(x,0,3,s)}
+  noise(ctx,s,.05);
+},{repeat:3});
+const concrete=canvasTex(1024,(ctx,s)=>{
+  ctx.fillStyle='#b7b6b0';ctx.fillRect(0,0,s,s);
+  for(let i=0;i<80;i++){ctx.strokeStyle=`rgba(90,90,85,${.04+Math.random()*.06})`;ctx.beginPath();ctx.moveTo(Math.random()*s,Math.random()*s);ctx.lineTo(Math.random()*s,Math.random()*s);ctx.stroke()}
+  for(let i=0;i<4000;i++){const v=140+Math.random()*50|0;ctx.fillStyle=`rgb(${v},${v-4},${v-10})`;ctx.fillRect(Math.random()*s,Math.random()*s,1+Math.random()*2,1+Math.random()*2)}
+  ctx.strokeStyle='rgba(70,70,65,.35)';ctx.lineWidth=3; // expansion joints
+  for(let i=1;i<4;i++){ctx.beginPath();ctx.moveTo(i*s/4,0);ctx.lineTo(i*s/4,s);ctx.stroke();ctx.beginPath();ctx.moveTo(0,i*s/4);ctx.lineTo(s,i*s/4);ctx.stroke()}
+},{repeat:8});
+const tarpMap=canvasTex(512,(ctx,s)=>{
+  ctx.fillStyle='#2a4a36';ctx.fillRect(0,0,s,s);
+  for(let y=0;y<s;y+=6){ctx.fillStyle=y%12===0?'#243f30':'#31563d';ctx.fillRect(0,y,s,3)}
+  noise(ctx,s,.05);
+},{repeat:2});
+const gravelMap=canvasTex(256,(ctx,s)=>{
+  ctx.fillStyle='#7a7368';ctx.fillRect(0,0,s,s);
+  for(let i=0;i<400;i++){const v=90+Math.random()*80|0;ctx.fillStyle=`rgb(${v},${v-8},${v-16})`;ctx.beginPath();ctx.arc(Math.random()*s,Math.random()*s,1+Math.random()*4,0,6.28);ctx.fill()}
+},{repeat:2});
+
+const paintMat=hex=>new THREE.MeshPhysicalMaterial({color:hex,map:paintMap,roughnessMap:paintRough,normalMap:paintNormal,
+  metalness:.12,roughness:.38,clearcoat:.55,clearcoatRoughness:.28,normalScale:new THREE.Vector2(.35,.35)});
+const steelMat=(hex=0xb9bec4,metal=.92,rough=.32)=>new THREE.MeshStandardMaterial({color:hex,map:steelTex.map,roughnessMap:steelTex.rough,normalMap:steelTex.normal,
+  metalness:metal,roughness:rough,envMapIntensity:1.15,normalScale:new THREE.Vector2(.6,.6)});
+const FINISHES=[
+  {id:'red',name:'Cardinal red',color:0x9a1a1c,chip:'#9a1a1c'},
+  {id:'black',name:'Black',color:0x1a1c1f,chip:'#1a1c1f'},
+  {id:'green',name:'Forest green',color:0x1f4a32,chip:'#1f4a32'},
+  {id:'galv',name:'Galvanized',color:0xc4cace,chip:'linear-gradient(135deg,#eef1f3,#9aa2a8)',galvanized:true}
+];
+const finishMats={}; // one material per finish, built on first use and reused
+const finishMat=f=>finishMats[f.id]??=(f.galvanized?steelMat(f.color,.85,.4):paintMat(f.color));
+let paint=finishMat(FINISHES[0]);
+const black=steelMat(0x1c1e22,.55,.5);
+const rubber=new THREE.MeshStandardMaterial({color:0xffffff,map:rubberMap,metalness:0,roughness:.92});
+const steel=steelMat();
+const floor=new THREE.MeshStandardMaterial({color:0xffffff,map:plateMap,roughnessMap:plateRough,metalness:.75,roughness:.55});
+const amber=new THREE.MeshStandardMaterial({color:0xff3b1f,emissive:0x661000,emissiveIntensity:.85,roughness:.35,metalness:.1});
+const tarpM=new THREE.MeshStandardMaterial({color:0xffffff,map:tarpMap,metalness:0,roughness:.82});
+const gravelM=new THREE.MeshStandardMaterial({color:0xffffff,map:gravelMap,metalness:0,roughness:1,flatShading:true});
+
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(80,80),new THREE.MeshStandardMaterial({color:0xffffff,map:concrete,roughness:.95,metalness:0}));
 ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 
-const mat=(color,metalness=.4,roughness=.45)=>new THREE.MeshStandardMaterial({color,metalness,roughness});
-const red=mat(0x9d1c1f,.35,.35),black=mat(0x17191c),rubber=mat(0x111111,0,.9),steel=mat(0xb9bec4,.9,.3),floor=mat(0x555a60,.7,.55),amber=new THREE.MeshStandardMaterial({color:0xff3b1f,emissive:0x661000}),tarpM=mat(0x1f3d2b,0,.8),gravelM=mat(0x8d8378,0,1);
-
-const parts={},picks=[];
+const parts={},picks=[],painted=[]; // painted = every mesh that follows the finish chips
 function part(id,parent,offset){const g=new THREE.Group();g.userData={id,home:g.position.clone(),offset:new THREE.Vector3(...offset)};parent.add(g);(parts[id]??=[]).push(g);return g}
-function add(g,geo,m,x,y,z){const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;g.add(o);picks.push(o);return o}
+function add(g,geo,m,x,y,z){if(!geo.boundingSphere)geo.computeBoundingSphere();const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;o.frustumCulled=false;g.add(o);picks.push(o);return o}
 const box=(g,w,h,d,m,x,y,z)=>add(g,new RoundedBoxGeometry(w,h,d,2,Math.min(w,h,d)*.18),m,x,y,z);
 function rod(g,a,b,r,m){const o=add(g,new THREE.CylinderGeometry(r,r,1,16),m,0,0,0);span(o,new THREE.Vector3(...a),new THREE.Vector3(...b));return o}
 function span(o,a,b){const d=b.clone().sub(a);o.position.copy(a).addScaledVector(d,.5);o.scale.y=d.length();o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize())}
+function paintBox(g,w,h,d,x,y,z){const o=box(g,w,h,d,paint,x,y,z);painted.push(o);return o}
 
 /* ---------- model (x = front, metres) ---------- */
 const frame=part('frame',scene,[0,0,0]);
 for(const z of[-.62,.62])box(frame,3.75,.16,.09,black,-.02,.62,z);
 for(let x=-1.8;x<=1.8;x+=.6)box(frame,.08,.09,1.24,black,x,.62,0);
-const wheels=[];
 for(const s of[-1,1]){const w=part('wheels',scene,[0,0,s*.9]);
   for(const x of[-.75,.12]){const h=new THREE.Group();h.position.set(x,.37,s*1.07);w.add(h);
     add(h,new THREE.TorusGeometry(.265,.105,18,40),rubber,0,0,0);
-    const rim=add(h,new THREE.CylinderGeometry(.19,.19,.15,32),steel,0,0,0);rim.rotation.x=Math.PI/2;
-    const cap=add(h,new THREE.CylinderGeometry(.06,.07,.2,16),black,0,0,0);cap.rotation.x=Math.PI/2;
-    for(let i=0;i<6;i++){const a=i*Math.PI/3,n=add(h,new THREE.SphereGeometry(.018,8,8),black,Math.cos(a)*.12,Math.sin(a)*.12,s*.082);n.userData.nut=1}
-    rod(w,[x,.37,0],[x,.37,s*1],.035,black);wheels.push(h)}
+    add(h,new THREE.CylinderGeometry(.19,.19,.15,32),steel,0,0,0).rotation.x=Math.PI/2;
+    add(h,new THREE.CylinderGeometry(.06,.07,.2,16),black,0,0,0).rotation.x=Math.PI/2;
+    for(let i=0;i<6;i++){const a=i*Math.PI/3;add(h,new THREE.SphereGeometry(.018,8,8),black,Math.cos(a)*.12,Math.sin(a)*.12,s*.082)}
+    rod(w,[x,.37,0],[x,.37,s*1],.035,black)}
   const shape=[[-1.22,.55],[-1.05,.78],[.42,.78],[.6,.55]];
   for(let i=0;i<3;i++){const[a,b]=[shape[i],shape[i+1]],dx=b[0]-a[0],dy=b[1]-a[1];
-    box(w,Math.hypot(dx,dy),.04,.3,black,(a[0]+b[0])/2,(a[1]+b[1])/2,s*1.18).rotation.z=Math.atan2(dy,dx)}}
+    box(w,Math.hypot(dx,dy),.04,.30,black,(a[0]+b[0])/2,(a[1]+b[1])/2,s*1.18).rotation.z=Math.atan2(dy,dx)}}
 const tongue=part('tongue',scene,[.8,0,0]);
 for(const s of[-1,1]){rod(tongue,[1.8,.62,s*.6],[2.98,.6,s*.03],.055,black);
   for(let i=0;i<7;i++){const c=add(tongue,new THREE.TorusGeometry(.035,.009,8,16),steel,2.75+i*.045,.54-Math.sin(i/6*Math.PI)*.17,s*.1);c.rotation.y=i%2*Math.PI/2}}
@@ -135,44 +273,80 @@ box(pump,.46,.4,.7,black,2.12,.88,0);box(pump,.5,.04,.74,steel,2.12,1.1,0);box(p
 const lights=part('lights',scene,[-.8,-.1,0]);
 for(const z of[-.75,0,.75])box(lights,.05,.07,z?.22:.12,amber,-1.93,.57,z);box(lights,.06,.1,1.9,black,-1.88,.57,0);
 
-const hinge=new THREE.Group();hinge.position.set(-1.78,.72,0);scene.add(hinge);   // everything on it tips
+const hinge=new THREE.Group();hinge.position.set(-1.78,.72,0);scene.add(hinge);
 const tip=new THREE.Group();tip.position.set(1.78,-.72,0);hinge.add(tip);
 const bed=part('box',tip,[0,1,0]);
 box(bed,3.66,.06,2.08,floor,0,.75,0);
-for(const s of[-1,1]){box(bed,3.66,.6,.05,red,0,1.08,s*1.04);box(bed,3.7,.07,.11,red,0,1.4,s*1.04);
-  for(let x=-1.65;x<=1.7;x+=.55)box(bed,.07,.56,.045,red,x,1.07,s*1.075)}
-box(bed,.05,.78,2.08,red,1.83,1.17,0);box(bed,.12,.07,2.14,red,1.83,1.58,0);
+for(const s of[-1,1]){paintBox(bed,3.66,.6,.05,0,1.08,s*1.04);paintBox(bed,3.7,.07,.11,0,1.4,s*1.04);
+  for(let x=-1.65;x<=1.7;x+=.55)paintBox(bed,.07,.56,.045,x,1.07,s*1.075)}
+paintBox(bed,.05,.78,2.08,1.83,1.17,0);paintBox(bed,.12,.07,2.14,1.83,1.58,0);
 const gates=part('gates',tip,[-1,1,0]),doors=[];
 for(const s of[-1,1]){const d=new THREE.Group();d.position.set(-1.85,1.08,s*1.05);gates.add(d);doors.push([d,s]);
-  box(d,.05,.62,1.03,red,0,0,-s*.52);box(d,.04,.05,.9,black,-.045,.12,-s*.52);for(const y of[-.2,.2])rod(d,[0,y-.06,0],[0,y+.06,0],.04,black)}
+  paintBox(d,.05,.62,1.03,0,0,-s*.52);box(d,.04,.05,.9,black,-.045,.12,-s*.52);for(const y of[-.2,.2])rod(d,[0,y-.06,0],[0,y+.06,0],.04,black)}
 const tarp=part('tarp',tip,[.5,1.9,0]);
 rod(tarp,[1.78,1.72,-1.02],[1.78,1.72,1.02],.11,tarpM);for(const z of[-1,1])box(tarp,.07,.24,.05,black,1.8,1.6,z);
 const gravel=add(bed,new THREE.SphereGeometry(1,24,12,0,Math.PI*2,0,Math.PI/2),gravelM,.1,.78,0);
-{const g=gravel.geometry.attributes.position;for(let i=0;i<g.count;i++){const x=g.getX(i),y=g.getY(i),z=g.getZ(i),k=1+.09*Math.sin(x*23+z*17)*Math.sin(z*29-y*13);g.setXYZ(i,x*k,y*k,z*k)}gravel.geometry.computeVertexNormals();gravelM.flatShading=true}
+{const g=gravel.geometry.attributes.position;for(let i=0;i<g.count;i++){const x=g.getX(i),y=g.getY(i),z=g.getZ(i),k=1+.09*Math.sin(x*23+z*17)*Math.sin(z*29-y*13);g.setXYZ(i,x*k,y*k,z*k)}gravel.geometry.computeVertexNormals()}
 const stones=new THREE.InstancedMesh(new THREE.DodecahedronGeometry(.05),gravelM,160);stones.visible=false;stones.frustumCulled=false;scene.add(stones);
 const hoist=part('hoist',scene,[0,0,1.9]);
 const arms=[-.28,.28].map(z=>({z,a:rod(hoist,[0,0,0],[0,1,0],.045,black),r:rod(hoist,[0,0,0],[0,1,0],.03,steel)}));
 const cyl=rod(hoist,[0,0,0],[0,1,0],.075,black),ram=rod(hoist,[0,0,0],[0,1,0],.045,steel);
+
+/* ---------- 6 ft (1.83 m) size-reference figure: plain mannequin, clear of exploded parts ---------- */
+const figure=new THREE.Group();figure.position.set(1.6,0,2.0);figure.rotation.y=-Math.PI/4;scene.add(figure);
+{const skin=new THREE.MeshStandardMaterial({color:0x9aa0a6,roughness:.7,metalness:0});
+  const shirt=new THREE.MeshStandardMaterial({color:0x2c3a4a,roughness:.8,metalness:0});
+  const pants=new THREE.MeshStandardMaterial({color:0x1c1f24,roughness:.85,metalness:0});
+  const addF=(geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;figure.add(o);return o};
+  for(const x of[-.075,.075])addF(new THREE.CylinderGeometry(.06,.065,.88,12),pants,x,.44,0); // legs 0-0.88
+  addF(new THREE.CylinderGeometry(.17,.14,.58,14),shirt,0,1.17,0);                          // torso 0.88-1.46
+  addF(new THREE.CylinderGeometry(.05,.05,.12,10),skin,0,1.52,0);                           // neck
+  addF(new THREE.SphereGeometry(.115,16,16),skin,0,1.70,0).scale.y=1.12;                    // head, top at 1.83
+  for(const s of[-1,1])addF(new THREE.CylinderGeometry(.04,.045,.6,8),shirt,s*.21,1.13,0).rotation.z=s*.12;
+  const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');
+  x.fillStyle='#141b22';x.fillRect(0,0,256,64);x.fillStyle='#fff';x.font='bold 32px system-ui,sans-serif';x.textAlign='center';x.fillText('6 ft',128,44);
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t}));sp.position.set(0,2.02,0);sp.scale.set(.55,.14,1);figure.add(sp)}
+
+/* ---------- finishes ---------- */
+function applyFinish(f){
+  paint=finishMat(f);
+  for(const o of painted)o.material=paint;
+  document.querySelectorAll('#finishes .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===f.id?'true':'false'));
+}
+for(const f of FINISHES){
+  const b=document.createElement('button');
+  b.className='chip';b.dataset.id=f.id;b.title=f.name;b.setAttribute('aria-label',f.name);
+  b.setAttribute('aria-pressed',f===FINISHES[0]?'true':'false');b.style.background=f.chip;
+  b.onclick=()=>applyFinish(f);
+  $('finishes').append(b);
+}
 
 /* ---------- interaction ---------- */
 let lift=0,want=0,apart=0,wantApart=0,sel=null,zoom=1;
 const helper=new THREE.Box3Helper(new THREE.Box3(),0x1d4ed8);helper.visible=false;scene.add(helper);
 function select(id){sel=id;const c=$('card');c.hidden=!id;helper.visible=!!id;
   if(id){c.querySelector('h2').textContent=L.parts[id][0];c.querySelector('p').textContent=L.parts[id][1]}}
-const toggle=(id,fn)=>$(id).onclick=e=>{const on=e.target.getAttribute('aria-pressed')!=='true';e.target.setAttribute('aria-pressed',on);fn(on)};
+const setPressed=(id,on)=>$(id).setAttribute('aria-pressed',on?'true':'false');
+const toggle=(id,fn)=>$(id).onclick=()=>{const on=$(id).getAttribute('aria-pressed')!=='true';setPressed(id,on);fn(on)};
 toggle('dump',on=>{want=+on;$('dump').textContent=on?'Lower the bed':'Raise the bed'});
-toggle('apart',on=>wantApart=+on);toggle('spin',on=>controls.autoRotate=on);
-function reset(){controls.target.set(.35,.75,0);const far=Math.max(1,1.45/camera.aspect);camera.position.set(-5.3,2.7,5.2).multiplyScalar(far*zoom).add(controls.target)}
+toggle('apart',on=>wantApart=+on);
+toggle('spin',on=>controls.autoRotate=on); // only ever starts from a click; never on its own
+reduceMotion.addEventListener?.('change',()=>{if(reduceMotion.matches&&controls.autoRotate){controls.autoRotate=false;setPressed('spin',false)}});
+function showFigure(on){figure.visible=on;$('scaleTag').hidden=!on;setPressed('scale',on);$('scale').textContent=on?'Hide size figure':'Show size figure'}
+toggle('scale',showFigure);showFigure(true);
+function reset(){controls.target.set(.35,.75,0);const far=Math.max(1,1.45/Math.max(camera.aspect,.2));camera.position.copy(controls.target).add(new THREE.Vector3(-5.3,2.7,5.2).multiplyScalar(far*zoom));controls.update()}
 $('reset').onclick=()=>{for(const id of['dump','apart','spin'])if($(id).getAttribute('aria-pressed')==='true')$(id).click();select(null);reset()};
-$('parts').onclick=e=>{const id=e.target.dataset.part;if(id){select(id);stage.scrollIntoView({behavior:'smooth'})}};
+$('parts').onclick=e=>{const id=e.target.dataset.part;if(id){select(id);stage.scrollIntoView({behavior:reduceMotion.matches?'auto':'smooth'})}};
 let down;const ray=new THREE.Raycaster();
 renderer.domElement.onpointerdown=e=>down=[e.clientX,e.clientY];
 renderer.domElement.onpointerup=e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;
   const r=renderer.domElement.getBoundingClientRect();
   ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),camera);
   let o=ray.intersectObjects(picks.filter(p=>p.visible),false)[0]?.object;while(o&&!o.userData.id)o=o.parent;select(o?.userData.id??null)};
-function size(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}
-addEventListener('resize',size);size();reset();
+let sized=false;
+function size(){const w=stage.clientWidth,h=stage.clientHeight;if(w<2||h<2)return;renderer.setSize(w,h,true);camera.aspect=w/h;camera.updateProjectionMatrix();if(!sized){sized=true;reset()}}
+new ResizeObserver(size).observe(stage);size();reset();
 
 const dummy=new THREE.Object3D(),clock=new THREE.Clock(),rnd=i=>(Math.sin(i*91.7)*43758.5)%1;
 const ease=(v,t,step)=>v+Math.sign(t-v)*Math.min(Math.abs(t-v),step);
@@ -181,7 +355,6 @@ renderer.setAnimationLoop(()=>{
   const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
   apart=ease(apart,wantApart,dt*1.2);lift=ease(lift,want&&!wantApart?1:0,dt*.28);
   hinge.rotation.z=THREE.MathUtils.smoothstep(lift,.15,1)*.82;
-  // pull the camera back so the raised box stays in frame
   const z=1+lift*.45,off=camera.position.clone().sub(controls.target).multiplyScalar(z/zoom);zoom=z;controls.target.y=.75+lift*.8;camera.position.copy(controls.target).add(off);
   const open=THREE.MathUtils.smoothstep(lift,0,.2);for(const[d,s]of doors)d.rotation.y=s*open*1.9;
   load=lift>.5?Math.max(0,load-dt*.3):lift===0?ease(load,1,dt):load;
@@ -192,14 +365,13 @@ renderer.setAnimationLoop(()=>{
     stones.instanceMatrix.needsUpdate=true}
   for(const list of Object.values(parts))for(const g of list)g.position.copy(g.userData.home).addScaledVector(g.userData.offset,apart);
   hinge.updateWorldMatrix(true,true);
-  // hoist: base pivot on the frame, top pivot rides under the floor
   const top=tip.localToWorld(new THREE.Vector3(.45,.72,0));
   for(const{z,a,r}of arms){const A=new THREE.Vector3(-.45,.56,z),B=new THREE.Vector3(top.x,top.y,z),M=A.clone().lerp(B,.55);span(a,A,M);span(r,M,B)}
   const base=new THREE.Vector3(1.15,.55,0),mid=base.clone().lerp(top,.6);span(cyl,base,mid);span(ram,mid,top);
   if(sel){helper.box.makeEmpty();for(const g of parts[sel])helper.box.expandByObject(g)}
   controls.update();renderer.render(scene,camera);window.ready=true;
 });
-window.demo={select}; // used by the screen-recording script
+window.demo={select,applyFinish,FINISHES,painted,figure,camera,controls,reset,scene,renderer};
 </script>
 </body>
 </html>
