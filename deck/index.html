@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sample 3D project: made-up backyard deck and patio, before and after</title>
+<meta name="description" content="A demonstration 3D page. The house, deck and patio are made up. Nothing here is for sale.">
+<script>
+/* Embed mode: inside an iframe, ?embed=1 or ?clean=1. clean=1 also hides every overlay (still export). Set before first paint. */
+(function(){var q=location.search,e=/[?&]embed=1(&|$)/.test(q),c=/[?&]clean=1(&|$)/.test(q);
+try{if(window.self!==window.top)e=true}catch(_){e=true}
+var h=document.documentElement;if(e||c)h.classList.add('embed');if(c)h.classList.add('clean')})();
+</script>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,"Segoe UI",Arial,sans-serif;color:#10151a;background:#f2f4f6}
+.note{background:#ffc400;padding:6px 16px;font-weight:700;text-align:center}
+header{background:#141b22;color:#fff;padding:12px 20px}
+h1{font-size:1.4rem;margin:0}header p{margin:0;color:#c3ccd5}
+#stage{position:relative;height:70vh;min-height:380px;background:#d3dfe9;overflow:hidden}canvas{display:block;touch-action:none}
+button{font:600 .9rem system-ui,sans-serif;padding:8px 12px;border-radius:10px;border:1px solid #b9c2cb;background:#fff;color:#10151a;cursor:pointer}
+button[aria-pressed=true]{background:#173ea6;color:#fff;border-color:#173ea6}
+:focus-visible{outline:3px solid #d97706;outline-offset:2px}
+#badge{position:absolute;top:10px;left:10px;max-width:calc(100% - 20px);background:#ffc400;color:#10151a;border-radius:8px;padding:3px 9px;font:700 .75rem/1.4 system-ui,sans-serif;pointer-events:none;box-shadow:0 2px 8px #0002}
+#hint{position:absolute;top:40px;left:10px;background:#141b22cc;color:#fff;border-radius:20px;padding:3px 12px;font-size:.8rem;pointer-events:none}
+#err{position:absolute;top:40px;left:10px;right:10px;background:#fff;border-radius:10px;padding:8px 12px;font-weight:600}
+#err[hidden],#scaleTag[hidden],#finishes[hidden]{display:none}
+#bottom{position:absolute;left:8px;right:8px;bottom:8px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none}
+#bottom>*{pointer-events:auto}
+#scaleTag{background:#141b22cc;color:#fff;border-radius:8px;padding:2px 8px;font-size:.75rem;pointer-events:none}
+#tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;max-width:100%;background:#ffffffe0;border-radius:14px;padding:6px;box-shadow:0 4px 18px #0002}
+.seg{display:inline-flex}.seg button{border-radius:0}.seg button:first-child{border-radius:10px 0 0 10px}.seg button:last-child{border-radius:0 10px 10px 0;margin-left:-1px}
+#finishes{display:flex;gap:5px;align-items:center}
+.chip{width:24px;height:24px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #8a939c;padding:0;flex:none}
+.chip[aria-pressed=true]{box-shadow:0 0 0 3px #173ea6}
+main,footer{max-width:860px;margin:auto;padding:16px}footer{color:#4a5560;font-size:.9rem}
+table{border-collapse:collapse;width:100%;background:#fff}th,td{text-align:left;padding:8px 12px;border-bottom:1px solid #e2e6ea}th{width:28%}
+code{background:#e4e8ec;border-radius:4px;padding:0 4px}
+@media(hover:none),(pointer:coarse){#hint{display:none}}
+@media(max-width:600px){.lg{display:none}#stage{height:64vh}button{padding:6px 8px;font-size:.8rem}}
+/* embed mode: stage only, fills the frame; badge and compact toolbar stay */
+html.embed,html.embed body{height:100%;overflow:hidden;background:#d3dfe9}
+html.embed .note,html.embed header,html.embed main,html.embed footer,html.embed #hint{display:none}
+html.embed #stage{width:100%;height:100%;min-height:0}
+html.embed button{padding:6px 8px;font-size:.8rem}
+/* clean=1: canvas only, for still export */
+html.clean #badge,html.clean #bottom,html.clean #hint,html.clean .note{display:none}
+</style>
+</head>
+<body>
+<div class="note">SAMPLE PAGE: this house and deck are made up. Nothing here is for sale.</div>
+<header><h1>Backyard deck and patio: sample 3D project</h1><p>A made-up house, shown before and after a new deck, pergola and paver patio.</p></header>
+<div id="stage">
+  <div id="badge">SAMPLE WORK — made-up project, not a real client</div>
+  <div id="hint">Drag to spin, scroll or pinch to zoom</div>
+  <div id="err" hidden>The 3D view could not load on this device.</div>
+  <div id="bottom">
+    <div id="scaleTag" hidden>Figure is 6 ft tall, for scale</div>
+    <div id="tools" role="group" aria-label="3D view controls">
+      <div class="seg" role="group" aria-label="Yard">
+        <button data-k="state" data-v="before" aria-pressed="false">Before</button><button data-k="state" data-v="after" aria-pressed="true">After</button>
+      </div>
+      <div class="seg" role="group" aria-label="Light">
+        <button data-k="mode" data-v="day" aria-pressed="true">Day</button><button data-k="mode" data-v="dusk" aria-pressed="false">Dusk</button>
+      </div>
+      <button data-k="view" data-v="deck" aria-label="Deck view" aria-pressed="true">Deck<span class="lg"> view</span></button>
+      <button data-k="view" data-v="house" aria-label="House view" aria-pressed="false">House<span class="lg"> view</span></button>
+      <button data-k="view" data-v="aerial" aria-label="Aerial view" aria-pressed="false">Aerial<span class="lg"> view</span></button>
+      <button data-k="reset" aria-label="Reset view">Reset<span class="lg"> view</span></button>
+      <button data-k="figure" aria-pressed="false">6 ft figure</button>
+      <div id="finishes" role="group" aria-label="Deck stain"></div>
+    </div>
+  </div>
+</div>
+<main>
+  <p>This is a portfolio sample. The house, the yard and the deck are invented and drawn in code; they are not a real client's project, a building plan or a quote.</p>
+  <h2>What is in the model</h2>
+  <table>
+    <tr><th scope="row">House</th><td>Made-up two-story craftsman, about 30 x 24 ft, lap siding, shingle gable roof, chimney</td></tr>
+    <tr><th scope="row">Deck</th><td>About 16 x 20 ft, 28 in off the ground, three steps down to the patio</td></tr>
+    <tr><th scope="row">Railing</th><td>36 in rail, square balusters, small lights on the posts</td></tr>
+    <tr><th scope="row">Pergola</th><td>Over the dining end of the deck, with string lights</td></tr>
+    <tr><th scope="row">Patio</th><td>Stone pavers, round fire pit, three lounge chairs</td></tr>
+    <tr><th scope="row">Extras</th><td>Built-in bench, grill, two planters, stepping-stone path, shrubs</td></tr>
+    <tr><th scope="row">Status</th><td>Made-up sample. Not a real client. Nothing here is for sale.</td></tr>
+  </table>
+  <h2>Link to a view</h2>
+  <p>Add <code>?state=before|after</code>, <code>mode=day|dusk</code> and <code>view=deck|house|aerial|free</code> to the address. <code>embed=1</code> shows only the 3D view.</p>
+</main>
+<footer><a href="../">More samples</a> · Made-up sample, drawn in code with three.js.</footer>
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js","three/addons/":"../vendor/three/addons/"}}</script>
+<script>
+addEventListener('error',function(e){if((e.target&&e.target.tagName==='SCRIPT')||!window.ready){var m=document.getElementById('err');if(m)m.hidden=false}},true);
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+
+const $=id=>document.getElementById(id),stage=$('stage'),V=THREE.Vector3;
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1;
+renderer.domElement.setAttribute('role','img');
+renderer.domElement.setAttribute('aria-label','3D model of a made-up two-story house and back yard. Use the buttons to switch between before and after the new deck and patio, day and dusk light, and camera views.');
+stage.prepend(renderer.domElement);
+const scene=new THREE.Scene();scene.fog=new THREE.Fog(0xd3dfe9,55,170);
+const pmrem=new THREE.PMREMGenerator(renderer);
+scene.environment=pmrem.fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.75;pmrem.dispose();
+const FOV=38,camera=new THREE.PerspectiveCamera(FOV,1,.2,1000),controls=new OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;controls.maxPolarAngle=1.48;controls.minDistance=2.5;controls.maxDistance=80;
+const sun=new THREE.DirectionalLight(0xfff0d8,2.8);sun.target.position.set(0,0,4);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-17,right:17,top:17,bottom:-17,near:1,far:90});sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.0004;sun.shadow.normalBias=.02;
+scene.add(sun);scene.add(sun.target);
+const hemi=new THREE.HemisphereLight(0xdbe7f3,0x6a7448,.6);scene.add(hemi);
+
+/* ---- procedural PBR maps: drawn on canvas at load, no image files. UVs are in metres (see puv). ---- */
+let seed=20261203;const R=()=>(seed=seed*16807%2147483647)/2147483647;
+const hash=(a,b)=>{const s=Math.sin(a*127.1+b*311.7)*43758.5453;return s-Math.floor(s)};
+function mkNoise(gx,gy=gx){const a=new Float32Array(gx*gy);for(let i=0;i<a.length;i++)a[i]=R();
+  return(u,v)=>{const x=u*gx,y=v*gy,xi=Math.floor(x),yi=Math.floor(y),fx=x-xi,fy=y-yi,sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy),
+    X0=(xi%gx+gx)%gx,X1=(X0+1)%gx,Y0=(yi%gy+gy)%gy,Y1=(Y0+1)%gy,
+    a0=a[Y0*gx+X0]+(a[Y0*gx+X1]-a[Y0*gx+X0])*sx,a1=a[Y1*gx+X0]+(a[Y1*gx+X1]-a[Y1*gx+X0])*sx;return a0+(a1-a0)*sy}}
+function fbm(gs){const ns=gs.map(g=>mkNoise(g));return(u,v)=>{let s=0,a=1,t=0;for(const n of ns){s+=n(u,v)*a;t+=a;a*=.5}return s/t}}
+const maxAniso=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+function T(c,data){const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=maxAniso;t.colorSpace=data?THREE.NoColorSpace:THREE.SRGBColorSpace;return t}
+/* gen: one pass per pixel fills color, roughness and height; the normal map is derived from the height. */
+function gen(s,f,k=2){
+  const mk=()=>{const c=document.createElement('canvas');c.width=c.height=s;const x=c.getContext('2d');return[c,x,x.createImageData(s,s)]};
+  const[C,cx,ci]=mk(),[Rc,rx,ri]=mk(),[N,nx,ni]=mk(),H=new Float32Array(s*s),o={r:0,g:0,b:0,h:0,ro:.8};
+  for(let j=0;j<s;j++)for(let i=0;i<s;i++){f(i/s,j/s,o,i,j);const q=j*s+i,p=q*4;
+    ci.data[p]=o.r;ci.data[p+1]=o.g;ci.data[p+2]=o.b;ci.data[p+3]=255;ri.data[p]=ri.data[p+1]=ri.data[p+2]=o.ro*255;ri.data[p+3]=255;H[q]=o.h}
+  for(let j=0;j<s;j++)for(let i=0;i<s;i++){const p=(j*s+i)*4,
+    dx=(H[j*s+(i+1)%s]-H[j*s+(i+s-1)%s])*k,dy=(H[((j+1)%s)*s+i]-H[((j+s-1)%s)*s+i])*k,l=Math.hypot(dx,dy,1);
+    ni.data[p]=(-dx/l*.5+.5)*255;ni.data[p+1]=(dy/l*.5+.5)*255;ni.data[p+2]=(1/l*.5+.5)*255;ni.data[p+3]=255}
+  cx.putImageData(ci,0,0);rx.putImageData(ri,0,0);nx.putImageData(ni,0,0);
+  return{map:T(C),roughnessMap:T(Rc,1),normalMap:T(N,1)};
+}
+// wood grain (decking, framing, fence, furniture). Near-white so the stain color stays true.
+const woodTex=(()=>{const warp=mkNoise(4),st=mkNoise(3,160);return gen(512,(u,v,o)=>{
+  const g=Math.pow(.5+.5*Math.sin(6.2832*(36*v+1.7*warp(u,v))),3),s=st(u,v),b=.9+.1*s-.17*g+(R()-.5)*.04;
+  o.r=252*b;o.g=238*b;o.b=218*b;o.h=.5-.25*g+.15*s;o.ro=.6+.2*s+.12*g},1.5)})();
+// lap siding: 8 laps per tile, shadow line under each lap
+const sidingTex=(()=>{const st=mkNoise(2,90);return gen(512,(u,v,o)=>{
+  const t=v*8%1;let c=t<.08?.6+t/.08*.3:.97-.07*(t-.08);c*=.96+.06*st(u,v)+(R()-.5)*.03;
+  o.r=o.g=o.b=242*c;o.h=t*.6;o.ro=.72},4)})();
+// architectural shingles: 8 courses, staggered tabs, granule speckle
+const shingleTex=(()=>{const SC=[],SH=[];for(let r=0;r<8;r++){const c=[];let x=R()*40;while(x<500){c.push(x|0);x+=44+R()*52}SC.push(c);SH.push(c.map(()=>R()))}
+  return gen(512,(u,v,o,i,j)=>{const r=j>>6,t=(j&63)/64,cs=SC[r];let n=0,near=99;
+    for(const c of cs){if(c<=i)n++;const d=Math.abs(i-c);near=Math.min(near,d,512-d)}
+    let c=(.72+.42*SH[r][(n+cs.length-1)%cs.length])*(.82+.36*R());if(near<2)c*=.35;if(t>.86)c*=1-(t-.86)/.14*.5;
+    o.r=84*c;o.g=78*c;o.b=72*c;o.h=(1-t)*.7-(near<2?.3:0);o.ro=.86+.1*R()},3)})();
+// stone pavers, running bond, sand joints
+const paverTex=(()=>{const pn=mkNoise(16);return gen(512,(u,v,o,i,j)=>{
+  const r=j>>6,y=j&63,xo=(i+(r&1)*64)%512,c=xo>>7,x=xo&127,d=Math.min(x,127-x,y,63-y);
+  if(d<2){const n=.85+.3*R();o.r=158*n;o.g=146*n;o.b=124*n;o.h=0;o.ro=.95;return}
+  const h=hash(r,c),w=hash(c+9,r),sh=(.8+.3*h)*(.9+.2*pn(u,v))*(.92+.16*R());
+  o.r=(172+14*w)*sh;o.g=164*sh;o.b=(150-10*w)*sh;o.h=.3+.7*Math.min(1,(d-2)/5)-.05*R();o.ro=.78+.12*R()},3)})();
+// ledgestone veneer: random rows and stone lengths, noisy edges, mortar
+const stoneTex=(()=>{const rows=[],hs=[];let y=0;while(y<512){const h=26+R()*40;hs.push(h);y+=h}const k=512/y;let y0=0;
+  for(const h of hs){const y1=y0+h*k,c=[];let x=R()*80;while(x<490){c.push(x);x+=50+R()*130}rows.push({y0,y1,c,p:c.map(()=>R())});y0=y1}
+  const en=mkNoise(32),fn=fbm([8,24]),pal=[[172,162,146],[140,135,128],[188,172,150],[122,114,106],[160,148,136]];
+  return gen(512,(u,v,o,i,j)=>{let rw=rows[rows.length-1];for(const q of rows)if(j<q.y1){rw=q;break}
+    let n=0,near=999;for(const c of rw.c){if(c<=i)n++;const d=Math.abs(i-c);near=Math.min(near,d,512-d)}
+    const d=Math.min(j-rw.y0,rw.y1-j,near)+(en(u,v)-.5)*8,f=fn(u,v);
+    if(d<2.5){const m=.85+.3*R();o.r=126*m;o.g=120*m;o.b=110*m;o.h=0;o.ro=.95;return}
+    const P=pal[rw.p[(n+rw.c.length-1)%rw.c.length]*5|0],s=(.82+.3*f)*(.9+.2*R());
+    o.r=P[0]*s;o.g=P[1]*s;o.b=P[2]*s;o.h=.35+.5*Math.min(1,(d-2.5)/6)+.15*f;o.ro=.86},4)})();
+// lawn: clumps of light and dark green with per-pixel blade noise
+const grassTex=(()=>{const gn=fbm([4,8,16,32]),gc=mkNoise(64);return gen(512,(u,v,o)=>{
+  const b=R(),t=Math.min(1,Math.max(0,(gn(u,v)-.5)*1.8+.5+(b-.5)*.55+(gc(u,v)-.5)*.3));
+  o.r=44+50*t+(b>.975?45:0);o.g=78+58*t+(b>.975?30:0);o.b=28+22*t;o.h=t;o.ro=.94},1.5)})();
+// dirt / mulch
+const dirtTex=(()=>{const dn=fbm([8,16,32,64]),ch=mkNoise(48,12);return gen(256,(u,v,o)=>{
+  const c=.62+.55*dn(u,v)+(R()-.5)*.3+(ch(u,v)>.7?.25:0);o.r=96*c;o.g=70*c;o.b=48*c;o.h=c*.6;o.ro=.97},2)})();
+// broom-finish concrete (stoop, caps, footings)
+const concTex=(()=>{const cn=fbm([4,16,64]);return gen(256,(u,v,o)=>{const n=cn(u,v),c=170*(.86+.22*n)+(R()-.5)*12;
+  o.r=c;o.g=c-2;o.b=c-6;o.h=n*.5+R()*.1;o.ro=.85},1)})();
+// sky domes: vertical gradient (top row = zenith), below the horizon = fog color; dusk adds a glow in the west (-x, u = 0 and 1)
+const hex=c=>'#'+c.toString(16).padStart(6,'0');
+function skyTex(stops,fog,glow){const c=document.createElement('canvas');c.width=512;c.height=256;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,256);
+  for(const[s,col]of stops)g.addColorStop(s,col);g.addColorStop(.501,hex(fog));g.addColorStop(1,hex(fog));x.fillStyle=g;x.fillRect(0,0,512,256);
+  if(glow)for(const cx of[0,512]){const r=x.createRadialGradient(cx,128,0,cx,128,190);r.addColorStop(0,glow);r.addColorStop(1,'rgba(255,150,90,0)');x.fillStyle=r;x.fillRect(0,0,512,128)}
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
+
+/* ---- lighting modes: the ONE place that defines day and dusk ---- */
+const MODES={
+  day:{fog:0xd3dfe9,fogNear:55,fogFar:170,sun:{color:0xfff0d8,intensity:2.8,dir:[14,22,18]},hemi:{sky:0xdbe7f3,ground:0x6a7448,intensity:.6},
+    env:.75,exposure:1,glass:0,bulbs:.1,lantern:0,string:0,fire:0,sconce:0,
+    stops:[[0,'#3f7cc4'],[.3,'#77a6d8'],[.46,'#c4d8ea'],[.5,'#dce6ee']]},
+  dusk:{fog:0x9c7884,fogNear:45,fogFar:150,sun:{color:0xff8a3d,intensity:2.4,dir:[-30,5,9]},hemi:{sky:0x6f80c8,ground:0x3a2c3a,intensity:.7},
+    env:.28,exposure:1.2,glass:1.5,bulbs:3,lantern:2.5,string:4,fire:9,sconce:5,
+    stops:[[0,'#1d2450'],[.25,'#3b3a74'],[.4,'#8a5a86'],[.47,'#e0886a'],[.5,'#f2a368']],glow:'rgba(255,176,96,.9)'}
+};
+for(const m of Object.values(MODES))m.sky=skyTex(m.stops,m.fog,m.glow);
+const sky=new THREE.Mesh(new THREE.SphereGeometry(400,32,16),new THREE.MeshBasicMaterial({map:MODES.day.sky,side:THREE.BackSide,fog:false,toneMapped:false,depthWrite:false}));
+sky.renderOrder=-1;scene.add(sky);
+
+const mat=(tex,tile,o={})=>{const m=new THREE.MeshStandardMaterial({...tex,metalness:0,roughness:1,...o});m.userData.tile=tile;return m};
+const deckMat=mat(woodTex,1.6,{color:0xb5713f,normalScale:new THREE.Vector2(.6,.6)}); // shared by every stained piece
+const ptMat=mat(woodTex,1.6,{color:0xa3916c});
+const fenceMat=mat(woodTex,1.6,{color:0xa38d70});
+const teak=mat(woodTex,1.6,{color:0x8c5a35});
+const chairMat=mat(woodTex,1.6,{color:0x2f6e72,roughness:.8});
+const sidingMat=mat(sidingTex,1.2,{color:0x7f9a8e});
+const roofMat=mat(shingleTex,1.6);
+const stoneMat=mat(stoneTex,1.4);
+const paverMat=mat(paverTex,1.2),edgeMat=mat(paverTex,1.2,{color:0x9a8b7a});
+const grassMat=mat(grassTex,2.5,{normalScale:new THREE.Vector2(.5,.5)});
+const dirtMat=mat(dirtTex,1);
+const patchMat=dirtMat.clone();Object.assign(patchMat,{polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+const concMat=mat(concTex,1);
+const trim=new THREE.MeshStandardMaterial({color:0xf3f1ec,roughness:.55});
+const attic=new THREE.MeshStandardMaterial({color:0x6d6a66,roughness:.9});
+const doorMat=new THREE.MeshStandardMaterial({color:0x7a2f24,roughness:.5});
+const black=new THREE.MeshStandardMaterial({color:0x202326,metalness:.55,roughness:.45});
+const steel=new THREE.MeshStandardMaterial({color:0xc9ced3,metalness:.9,roughness:.3});
+const glass=new THREE.MeshPhysicalMaterial({color:0x1a2630,metalness:0,roughness:.06,clearcoat:1,envMapIntensity:1.6,emissive:0xffb35c,emissiveIntensity:0});
+const bulbMat=new THREE.MeshStandardMaterial({color:0xfff0c8,emissive:0xffc46b,emissiveIntensity:.1,roughness:.3});
+const lanternMat=new THREE.MeshStandardMaterial({color:0xf2ead2,emissive:0xffc06a,emissiveIntensity:0,roughness:.4});
+const leaves=[0x3c5a2a,0x4f7032,0x6b5a8c,0x5d7a36].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.9,flatShading:true}));
+const trunkMat=new THREE.MeshStandardMaterial({color:0x5b4636,roughness:.95});
+
+const STAINS=[{id:'cedar',name:'Cedar',color:0xb5713f},{id:'honey',name:'Honey',color:0xc9965a},{id:'gray',name:'Weathered gray',color:0x938d84},{id:'walnut',name:'Walnut',color:0x5e3d27}];
+
+/* ---- helpers ---- */
+// planar UVs in metres; `axis` is the board's long direction so the grain runs along it
+const PL={x:['z','y'],y:['x','z'],z:['x','y']};
+function puv(geo,tile,axis='x'){const p=geo.attributes.position,n=geo.attributes.normal,a=new Float32Array(p.count*2),c={};
+  for(let i=0;i<p.count;i++){const ax=Math.abs(n.getX(i)),ay=Math.abs(n.getY(i)),az=Math.abs(n.getZ(i)),d=ay>=ax&&ay>=az?'y':ax>=az?'x':'z';
+    c.x=p.getX(i);c.y=p.getY(i);c.z=p.getZ(i);let[u,v]=PL[d];if(v===axis)[u,v]=[v,u];a[i*2]=c[u]/tile;a[i*2+1]=c[v]/tile}
+  geo.setAttribute('uv',new THREE.BufferAttribute(a,2));return geo}
+const suv=(geo,su,sv)=>{const a=geo.attributes.uv;for(let i=0;i<a.count;i++)a.setXY(i,a.getX(i)*su,a.getY(i)*sv);return geo};
+const grp=()=>{const g=new THREE.Group();scene.add(g);return g};
+function put(g,geo,m,axis){if(axis!==false)puv(geo,(Array.isArray(m)?m.find(x=>x.userData.tile):m)?.userData.tile||1,axis||'x');
+  const o=new THREE.Mesh(geo,m);o.castShadow=o.receiveShadow=true;g.add(o);return o}
+// box from extents (world-aligned UVs line up across pieces)
+const B=(g,m,x0,x1,y0,y1,z0,z1,axis)=>put(g,new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0).translate((x0+x1)/2,(y0+y1)/2,(z0+z1)/2),m,axis);
+// centered box at a position
+const C=(g,m,w,h,d,x,y,z,axis)=>{const o=put(g,new THREE.BoxGeometry(w,h,d),m,axis);o.position.set(x,y,z);return o};
+// board from point a to point b (long axis = local z)
+function beam(g,m,a,b,w,h){const A=new V(...a),d=new V(...b).sub(A),o=put(g,new THREE.BoxGeometry(w,h,d.length()),m,'z');
+  o.position.copy(A).addScaledVector(d,.5);o.quaternion.setFromUnitVectors(new V(0,0,1),d.normalize());return o}
+function shrub(g,x,z,r,m,y){const geo=new THREE.IcosahedronGeometry(r,1),p=geo.attributes.position;
+  for(let i=0;i<p.count;i++){const k=1+.2*(hash(Math.round(p.getX(i)*50),Math.round(p.getY(i)*50+p.getZ(i)*31))-.5);p.setXYZ(i,p.getX(i)*k,p.getY(i)*k,p.getZ(i)*k)}
+  geo.computeVertexNormals();const o=put(g,geo,m,false);o.position.set(x,y||r*.7,z);o.scale.y=y?.85:.8;return o}
+function instanced(g,geo,m,list,tint){const im=new THREE.InstancedMesh(geo,m,list.length),c=new THREE.Color();
+  list.forEach((x,i)=>{im.setMatrixAt(i,x);if(tint)im.setColorAt(i,c.setScalar(.84+.3*R()))});im.computeBoundingSphere();im.castShadow=im.receiveShadow=true;g.add(im);return im}
+
+/* x = along the back wall, z = out into the back yard, y = up; metres. Back wall at z = 0. */
+const world=grp(),afterG=grp(),beforeG=grp();
+const ground=new THREE.Mesh(puv(new THREE.PlaneGeometry(400,400),2.5),grassMat);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;world.add(ground);
+
+/* ---------- house: 30 x 24 ft (9.14 x 7.32 m), two stories on a stone base ---------- */
+const HX=4.57,HZ=7.32,WT=5.9,RG=WT+HZ/4,house=world;
+B(house,stoneMat,-HX-.06,HX+.06,0,.5,-HZ-.06,.06);
+B(house,[sidingMat,sidingMat,attic,sidingMat,sidingMat,sidingMat],-HX,HX,.5,WT,-HZ,0);
+for(const s of[-1,1])for(const z of[0,-HZ])B(house,trim,s*HX-.06,s*HX+.06,.5,WT,z-.06,z+.06,'y');      // corner boards
+for(const[z0,z1]of[[0,.04],[-HZ-.04,-HZ]])B(house,trim,-HX-.03,HX+.03,3.15,3.3,z0,z1);              // belly band
+for(const s of[-1,1])B(house,trim,s>0?HX:-HX-.04,s>0?HX+.04:-HX,3.15,3.3,-HZ,0,'z');
+B(house,trim,-HX,HX,WT-.16,WT,0,.03);
+for(const s of[-1,1]){const P=(a,b)=>new THREE.Vector2(a,b),sh=new THREE.Shape(s>0?[P(0,WT),P(HZ,WT),P(HZ/2,RG)]:[P(-HZ,WT),P(0,WT),P(-HZ/2,RG)]);
+  const o=put(house,new THREE.ShapeGeometry(sh),sidingMat);o.position.x=s*(HX+.001);o.rotation.y=s*Math.PI/2}
+function win(g,x0,x1,y0,y1,cross){
+  B(g,trim,x0-.08,x1+.08,y0-.08,y1+.08,0,.035);B(g,glass,x0,x1,y0,y1,0,.045);const xm=(x0+x1)/2;B(g,trim,xm-.025,xm+.025,y0,y1,0,.055,'y');
+  if(cross){const ym=(y0+y1)/2;B(g,trim,x0,x1,ym-.02,ym+.02,0,.055)}B(g,trim,x0-.13,x1+.13,y0-.13,y0-.08,0,.08);B(g,trim,x0-.12,x1+.12,y1+.08,y1+.16,0,.06)}
+win(house,-2.8,-1.0,.72,2.75,false);                                                        // sliding door onto the deck
+win(house,-4.2,-3.45,1.45,2.4,true);                                                        // kitchen window
+for(const[a,b]of[[-3.4,-2.4],[-.55,.55],[2.2,3.2]])win(house,a,b,3.75,5.2,true);            // three upstairs windows
+for(const[z,y0,y1]of[[-2.2,1.3,2.4],[-5.0,3.75,5.0]]){const g=new THREE.Group();g.position.set(HX,0,z);g.rotation.y=Math.PI/2;house.add(g);win(g,-.55,.55,y0,y1,true)}
+{const x0=1.1,x1=1.95,y0=.7,y1=2.73;                                                        // back door with a glass panel
+  B(house,trim,x0-.08,x1+.08,y0,y1+.08,0,.035,'y');B(house,doorMat,x0,x1,y0,y1,0,.05,'y');B(house,glass,x0+.13,x1-.13,y0+1.05,y1-.15,0,.06);B(house,steel,x1-.15,x1-.1,y0+.95,y0+1.0,.05,.1)}
+B(house,black,2.05,2.17,2.1,2.36,0,.1,'y');B(house,lanternMat,2.075,2.145,2.14,2.32,.02,.12); // wall light by the door
+B(house,stoneMat,-HX-.7,-HX,0,8.35,-HZ/2-.65,-HZ/2+.65,'y');B(house,concMat,-HX-.77,-HX+.07,8.35,8.45,-HZ/2-.72,-HZ/2+.72);B(house,black,-HX-.45,-HX-.2,8.45,8.7,-HZ/2-.15,-HZ/2+.15,'y'); // chimney
+
+/* ---------- roof: 6/12 gable, 0.45 m overhang ---------- */
+{const th=Math.atan(.5),Ls=(HZ/2+.45)/Math.cos(th),eave=WT-.45*.5,ridge=RG,RW=2*HX+.8,
+  yc=(eave+ridge)/2+.05*Math.cos(th),zf=(.45-HZ/2)/2+.05*Math.sin(th),zb=-HZ-zf,mats=[trim,trim,roofMat,trim,trim,trim];
+  const f=put(house,new THREE.BoxGeometry(RW,.1,Ls+.12),mats);f.position.set(0,yc,zf);f.rotation.x=th;
+  const b=put(house,new THREE.BoxGeometry(RW,.1,Ls+.12),mats);b.position.set(0,yc,zb);b.rotation.set(th,Math.PI,0,'YXZ');
+  for(const s of[-1,1]){C(house,trim,.05,.2,Ls+.1,s*(RW/2+.02),yc-.04,zf,'z').rotation.x=th;C(house,trim,.05,.2,Ls+.1,s*(RW/2+.02),yc-.04,zb,'z').rotation.set(th,Math.PI,0,'YXZ')}
+  C(house,roofMat,RW+.05,.07,.34,0,ridge+.1,-HZ/2);
+  C(house,trim,RW,.12,.11,0,eave-.06,.5);C(house,trim,RW,.16,.03,0,eave-.04,-HZ-.47);
+  for(const x of[-HX-.3,HX+.3])C(house,trim,.07,eave-.15,.07,x,(eave-.15)/2,.52,'y');}     // downspouts
+
+/* ---------- fence along the back and sides (instanced boards) ---------- */
+const FX=11,FZ=15,FR=-2,boards=[],fposts=[];
+function fence(x0,z0,x1,z1){const len=Math.hypot(x1-x0,z1-z0),dx=(x1-x0)/len,dz=(z1-z0)/len,q=new THREE.Quaternion().setFromAxisAngle(new V(0,1,0),Math.atan2(-dz,dx)),one=new V(1,1,1);
+  for(let d=.075;d<len;d+=.145)boards.push(new THREE.Matrix4().compose(new V(x0+dx*d,.95,z0+dz*d),q,one));
+  const n=Math.ceil(len/2.4);for(let k=0;k<=n;k++)fposts.push(new THREE.Matrix4().makeTranslation(x0+dx*len*k/n,.975,z0+dz*len*k/n));
+  let nx=-dz,nz=dx;if(-x0*nx+(4-z0)*nz<0){nx=-nx;nz=-nz}
+  for(const y of[.35,1.5])beam(world,fenceMat,[x0+nx*.04,y,z0+nz*.04],[x1+nx*.04,y,z1+nz*.04],.05,.09);
+  beam(world,fenceMat,[x0,1.87,z0],[x1,1.87,z1],.16,.03)}
+fence(-FX,FR,-FX,FZ);fence(-FX,FZ,FX,FZ);fence(FX,FZ,FX,FR);fence(FX,FR,HX,FR);fence(-HX,FR,-FX,FR);
+for(const x of[6.38,7.42])fposts.push(new THREE.Matrix4().makeTranslation(x,.975,FR));                 // side gate
+for(const y of[.45,1.4])B(world,black,6.45,7.35,y,y+.05,FR+.012,FR+.03);B(world,black,7.25,7.3,1.0,1.12,FR+.012,FR+.05,'y');
+instanced(world,puv(new THREE.BoxGeometry(.14,1.8,.02),1.6,'y'),fenceMat,boards,true);
+instanced(world,puv(new THREE.BoxGeometry(.1,1.95,.1),1.6,'y'),fenceMat,fposts);
+
+/* ---------- trees: low-poly trunk and foliage clusters (both states) ---------- */
+function tree(x,z,h,r){const t=put(world,new THREE.CylinderGeometry(r*.09,r*.14,h,7),trunkMat,false);t.position.set(x,h/2,z);
+  for(const[ox,oy,oz,s,m]of[[0,0,0,1,0],[.55,-.45,.3,.7,1],[-.5,-.35,-.35,.75,3],[.1,.55,-.1,.65,1]])shrub(world,x+ox*r,z+oz*r,r*s,leaves[m],h+oy*r)}
+tree(-8.4,3.2,3.2,1.6);tree(-8,12,3.6,1.9);tree(2.8,13.3,3,1.5);tree(8.8,-.4,3.4,1.7);
+
+/* ---------- BEFORE: bare lawn, dirt patches, small concrete stoop ---------- */
+B(beforeG,concMat,.85,2.2,0,.52,0,1.1);B(beforeG,concMat,.95,2.1,0,.26,1.1,1.4);
+for(const[x,z,r]of[[1.5,2.1,.75],[-1.6,3,1.1],[2.6,6.6,.8],[-3.6,8.1,.9],[5.6,3.4,.6],[-6,6.2,.7]]){
+  const geo=new THREE.CircleGeometry(r,16),p=geo.attributes.position;for(let i=1;i<p.count;i++){const k=.75+.5*R();p.setXY(i,p.getX(i)*k,p.getY(i)*k)}
+  const o=put(beforeG,geo,patchMat);o.rotation.x=-Math.PI/2;o.position.set(x,.01,z);o.castShadow=false}
+
+/* ---------- AFTER: deck 20 x 16 ft (6.3 x 4.88 m), top at 0.70 m ---------- */
+const DX0=-4.0,DX1=2.3,DZ=4.88,TOP=.7;
+B(afterG,dirtMat,DX0,DX1,-.02,.012,.06,DZ-.05);                                                     // ground under the deck
+B(afterG,ptMat,DX0,DX1,.47,.67,0,.05);                                                              // ledger
+for(let x=DX0+.05;x<DX1;x+=.4)B(afterG,ptMat,x-.02,x+.02,.47,.67,.05,DZ-.05,'z');                    // joists 16 in o.c.
+B(afterG,deckMat,DX0-.02,DX1+.02,.45,.67,DZ-.05,DZ);                                                 // rim fascia
+for(const x of[DX0-.02,DX1-.03])B(afterG,deckMat,x,x+.05,.45,.67,0,DZ,'z');
+B(afterG,ptMat,DX0+.1,DX1-.1,.25,.47,DZ-.6,DZ-.4);                                                    // beam
+for(const x of[-3.8,-2.0,-.2,2.1]){B(afterG,ptMat,x-.07,x+.07,.04,.47,DZ-.57,DZ-.43,'y');
+  const f=put(afterG,new THREE.CylinderGeometry(.17,.19,.08,20),concMat,false);f.position.set(x,.04,DZ-.5)}
+{const n=Math.round((DZ-.05)/.145),p=(DZ-.05)/n;for(let k=0;k<n;k++){const z=.05+k*p;B(afterG,deckMat,DX0-.02,DX1+.02,TOP-.03,TOP,z,z+p-.006)}}
+
+/* ---------- railing (36 in), post lights, 3 steps ---------- */
+const SX0=.35,SX1=1.55,SZ1=DZ+.9,balTop=[],balStair=[],postKeys=new Set();
+const bal=(list,x,z,y0,y1)=>list.push(new THREE.Matrix4().compose(new V(x,(y0+y1)/2,z),new THREE.Quaternion(),new V(1,y1-y0,1)));
+function post(x,z,y0,y1){const k=x.toFixed(2)+','+z.toFixed(2);if(postKeys.has(k))return;postKeys.add(k);
+  B(afterG,deckMat,x-.045,x+.045,y0,y1,z-.045,z+.045,'y');B(afterG,lanternMat,x-.05,x+.05,y1-.1,y1-.03,z-.05,z+.05);B(afterG,black,x-.065,x+.065,y1,y1+.03,z-.065,z+.065)}
+function run(x0,z0,x1,z1){const alongX=z0===z1,len=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.ceil(len/1.9)),seg=len/n,P=t=>[x0+(x1-x0)*t,z0+(z1-z0)*t];
+  for(let k=0;k<=n;k++){const[x,z]=P(k/n);post(x,z,.45,1.7)}
+  const xa=Math.min(x0,x1),xb=Math.max(x0,x1),za=Math.min(z0,z1),zb=Math.max(z0,z1);
+  if(alongX){B(afterG,deckMat,xa,xb,1.62,1.66,z0-.07,z0+.07);B(afterG,deckMat,xa,xb,.78,.84,z0-.025,z0+.025)}
+  else{B(afterG,deckMat,x0-.07,x0+.07,1.62,1.66,za,zb,'z');B(afterG,deckMat,x0-.025,x0+.025,.78,.84,za,zb,'z')}
+  for(let d=.12;d<len-.06;d+=.12){const t=d/seg;if(Math.abs(t-Math.round(t))*seg<.08)continue;const[x,z]=P(d/len);bal(balTop,x,z,.84,1.62)}}
+run(DX0+.05,.05,DX0+.05,DZ-.05);run(DX0+.05,DZ-.05,SX0-.05,DZ-.05);run(SX1+.05,DZ-.05,DX1-.05,DZ-.05);run(DX1-.05,DZ-.05,DX1-.05,.05);
+for(let i=1;i<=3;i++){const y=TOP-i*.175,z0=DZ+(i-1)*.28;                                            // 7 in risers, 11 in runs
+  B(afterG,deckMat,SX0,SX1,y-.03,y,z0,z0+.14);B(afterG,deckMat,SX0,SX1,y-.03,y,z0+.145,z0+.29);B(afterG,deckMat,SX0,SX1,y,y+.145,z0,z0+.02)}
+for(const x of[SX0+.05,(SX0+SX1)/2,SX1-.05])beam(afterG,ptMat,[x,.6,DZ-.02],[x,.06,SZ1-.08],.04,.24);
+for(const x of[SX0-.05,SX1+.05]){post(x,SZ1,.04,1.02);
+  beam(afterG,deckMat,[x,1.64,DZ-.05],[x,1.0,SZ1],.09,.04);beam(afterG,deckMat,[x,.81,DZ-.05],[x,.17,SZ1],.05,.05);
+  for(let z=DZ+.07;z<SZ1-.06;z+=.12){const t=(z-(DZ-.05))/(SZ1-(DZ-.05));bal(balStair,x,z,.81-.64*t,1.62-.64*t)}}
+const balGeo=puv(new THREE.BoxGeometry(.038,1,.038),1.6,'y');
+instanced(afterG,balGeo,deckMat,balTop);instanced(afterG,balGeo,deckMat,balStair);
+
+/* ---------- built-in bench, planters ---------- */
+{const x0=DX1-.52,x1=DX1-.1,y=TOP+.42;for(let k=0;k<3;k++){const a=x0+k*.14;B(afterG,deckMat,a,a+.13,y,y+.04,1.5,3.9,'z')}
+  for(const z of[1.6,2.7,3.8])B(afterG,deckMat,x0+.03,x1-.03,TOP,y,z-.035,z+.035,'y')}
+for(const[x,z]of[[-.1,DZ-.38],[DX1-.4,DZ-.38]]){put(afterG,new RoundedBoxGeometry(.5,.48,.5,2,.03),teak,false).position.set(x,TOP+.24,z);
+  B(afterG,dirtMat,x-.22,x+.22,TOP+.44,TOP+.47,z-.22,z+.22);shrub(afterG,x,z,.28,leaves[1],TOP+.68)}
+
+/* ---------- pergola over the dining end ---------- */
+const PG0=-3.75,PG1=-.75,PGZ=DZ-.3,PY=3.25;
+for(const x of[PG0,PG1]){B(afterG,deckMat,x-.07,x+.07,TOP,PY-.3,PGZ-.07,PGZ+.07,'y');
+  for(const s of[-1,1])beam(afterG,deckMat,[x+s*.07,PY-.85,PGZ],[x+s*.5,PY-.3,PGZ],.06,.08)}                      // knee braces
+for(const s of[-1,1])B(afterG,deckMat,PG0-.35,PG1+.35,PY-.3,PY,PGZ+s*.09-.025,PGZ+s*.09+.025);                    // doubled front beam
+B(afterG,deckMat,PG0-.25,PG1+.25,PY-.03,PY+.2,0,.06);                                                              // ledger on the wall
+for(let k=0;k<=8;k++){const x=PG0-.2+k*(PG1-PG0+.4)/8;B(afterG,deckMat,x-.025,x+.025,PY,PY+.2,.06,PGZ+.45,'z')}  // rafters
+for(let z=.35;z<PGZ+.35;z+=.3)B(afterG,deckMat,PG0-.3,PG1+.3,PY+.2,PY+.25,z-.02,z+.02);                         // purlins
+
+/* ---------- string lights under the pergola ---------- */
+const bulbs=[],LP=[];
+for(const[a,b,sag]of[...[1.3,2.5,3.7].map(z=>[new V(PG0+.05,PY-.05,z),new V(PG1-.05,PY-.05,z),.22]),[new V(PG0-.2,PY-.33,PGZ+.13),new V(PG1+.2,PY-.33,PGZ+.13),.14]]){
+  const at=t=>a.clone().lerp(b,t).add(new V(0,-sag*4*t*(1-t),0)),pts=[];for(let i=0;i<=12;i++)pts.push(at(i/12));
+  put(afterG,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),24,.006,4),black,false).castShadow=false;
+  const n=Math.round(a.distanceTo(b)/.32);for(let i=1;i<n;i++){const p=at(i/n);p.y-=.05;bulbs.push(new THREE.Matrix4().makeTranslation(p.x,p.y,p.z))}
+  if(LP.length<3)LP.push(at(.5).add(new V(0,-.3,0)))}
+instanced(afterG,new THREE.SphereGeometry(.035,8,6),bulbMat,bulbs).castShadow=false;
+
+/* ---------- dining table, 4 chairs, grill ---------- */
+{const x=-2.25,z=2.5,y=TOP;C(afterG,teak,1.5,.04,.9,x,y+.72,z);
+  for(const a of[-1,1])for(const b of[-1,1])C(afterG,black,.05,.7,.05,x+a*.68,y+.35,z+b*.38,'y');
+  for(const sx of[-.42,.42])for(const sz of[-1,1]){const cx=x+sx,cz=z+sz*.72;C(afterG,teak,.46,.03,.44,cx,y+.45,cz);C(afterG,teak,.46,.4,.03,cx,y+.68,cz+sz*.22,'x');
+    for(const a of[-1,1])for(const b of[-1,1])C(afterG,black,.03,.45,.03,cx+a*.2,y+.225,cz+b*.2,'y')}}
+{const x=.2,z=.55,y=TOP;put(afterG,new RoundedBoxGeometry(.62,.34,.44,2,.03),black,false).position.set(x,y+.82,z);
+  const lid=put(afterG,new THREE.CylinderGeometry(.22,.22,.62,20,1,false,0,Math.PI),black,false);lid.rotation.z=Math.PI/2;lid.position.set(x,y+.99,z);
+  for(const a of[-1,1])for(const b of[-1,1])C(afterG,black,.04,.66,.04,x+a*.27,y+.33,z+b*.18,'y');
+  for(const s of[-1,1])C(afterG,steel,.24,.03,.4,x+s*.43,y+.97,z);C(afterG,black,.58,.02,.4,x,y+.15,z);C(afterG,steel,.5,.025,.025,x,y+1.08,z+.27);
+  put(afterG,new THREE.CylinderGeometry(.14,.14,.42,16),steel,false).position.set(x,y+.37,z)}
+
+/* ---------- paver patio below the deck, fire pit, lounge chairs ---------- */
+const PAX0=-3.4,PAX1=3.2,PAZ1=10.6,PX=.2,PZ=8.4;
+B(afterG,paverMat,PAX0,PAX1,-.02,.04,DZ+.02,PAZ1);
+B(afterG,edgeMat,PAX0-.01,PAX1+.01,-.02,.046,PAZ1-.13,PAZ1+.01);for(const x of[PAX0-.01,PAX1-.12])B(afterG,edgeMat,x,x+.13,-.02,.046,DZ+.02,PAZ1+.01,'z');
+{const ring=(r0,r1,m)=>{const o=put(afterG,suv(new THREE.CylinderGeometry(r0,r1,.45,32,1,true),3,.33),m,false);o.position.set(PX,.265,PZ);return o};
+  ring(.76,.8,stoneMat);const inner=stoneMat.clone();inner.side=THREE.BackSide;ring(.52,.52,inner);
+  const cap=put(afterG,new THREE.RingGeometry(.48,.84,32),concMat);cap.rotation.x=-Math.PI/2;cap.position.set(PX,.495,PZ);
+  const ash=put(afterG,new THREE.CircleGeometry(.52,24),new THREE.MeshStandardMaterial({color:0x2b2826,roughness:1}),false);ash.rotation.x=-Math.PI/2;ash.position.set(PX,.16,PZ);
+  for(let i=0;i<3;i++){const a=i*2.1;beam(afterG,trunkMat,[PX+Math.cos(a)*.35,.18,PZ+Math.sin(a)*.35],[PX-Math.cos(a)*.1,.32,PZ-Math.sin(a)*.1],.09,.09)}}
+const flames=new THREE.Group();flames.position.set(PX,.25,PZ);flames.visible=false;afterG.add(flames);
+for(const[c,r,h,n]of[[0xff6a1a,.13,.55,5],[0xffc14a,.08,.35,4]])for(let i=0;i<n;i++){
+  const f=new THREE.Mesh(new THREE.ConeGeometry(r,h,8).translate(0,h/2,0),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.85,depthWrite:false}));
+  const a=i/n*6.28+n;f.position.set(Math.cos(a)*.12,0,Math.sin(a)*.12);flames.add(f)}
+function chair(x,z){const c=new THREE.Group();c.position.set(x,.04,z);c.rotation.y=Math.atan2(PX-x,PZ-z);afterG.add(c);const m=chairMat;
+  for(const s of[-1,1]){beam(c,m,[s*.36,0,.28],[s*.36,.57,.28],.06,.05);beam(c,m,[s*.3,.38,.3],[s*.3,.04,-.42],.04,.12);
+    C(c,m,.14,.025,.74,s*.4,.585,-.02,'z');beam(c,m,[s*.36,.3,-.3],[s*.36,.57,-.22],.04,.05)}
+  for(let k=0;k<5;k++)C(c,m,.62,.022,.09,0,.39-k*.045,.26-k*.13);
+  for(let k=-2;k<=2;k++)beam(c,m,[k*.11,.22,-.36],[k*.15,1.0,-.66],.09,.02);
+  C(c,m,.72,.05,.03,0,.62,-.55)}
+for(const a of[2.3,4.0,.2])chair(PX+Math.sin(a)*1.55,PZ+Math.cos(a)*1.55);
+
+/* ---------- stepping-stone path to the side gate, beds and shrubs ---------- */
+{const geo=puv(new THREE.CylinderGeometry(.32,.34,.06,9),1.4),A=new V(PAX1+.4,0,9),Cc=new V(8,0,6.5),E=new V(6.9,0,FR+.6);
+  for(let i=0;i<=13;i++){const t=i/13,p=A.clone().multiplyScalar((1-t)**2).addScaledVector(Cc,2*t*(1-t)).addScaledVector(E,t*t);
+    const o=put(afterG,geo,stoneMat,false);o.position.set(p.x,.01,p.z);o.rotation.y=R()*6.28;o.scale.set(1+.25*R(),1,.8+.2*R())}}
+B(afterG,dirtMat,DX1+.25,HX,-.02,.06,.06,1.1);B(afterG,stoneMat,DX1+.15,HX,-.02,.15,1.1,1.2);
+shrub(afterG,3.0,.55,.42,leaves[0]);shrub(afterG,3.9,.6,.38,leaves[2]);
+shrub(afterG,-4.0,9.9,.45,leaves[1]);shrub(afterG,3.9,5.2,.42,leaves[0]);shrub(afterG,-10,14.2,.55,leaves[3]);shrub(afterG,10.2,14,.5,leaves[0]);shrub(afterG,-10.1,.6,.5,leaves[2]);
+
+/* ---------- extra lights for dusk (5 point lights, no extra shadow maps; always present so switching modes never recompiles) ---------- */
+const addPoint=(c,x,y,z,dist)=>{const l=new THREE.PointLight(c,0,dist,2);l.position.set(x,y,z);scene.add(l);return l};
+const strL=LP.map(p=>addPoint(0xffc27a,p.x,p.y,p.z,7));
+const fireL=addPoint(0xff8a3a,PX,.9,PZ,8),sconceL=addPoint(0xffd29a,2.11,2.1,.45,6);
+
+/* ---------- 6 ft (1.83 m) size-reference figure ---------- */
+const figure=new THREE.Group();figure.position.set(-1.7,.04,6.4);figure.rotation.y=.6;figure.visible=false;scene.add(figure);
+{const skin=new THREE.MeshStandardMaterial({color:0x9aa0a6,roughness:.7}),shirt=new THREE.MeshStandardMaterial({color:0x2c3a4a,roughness:.8}),pants=new THREE.MeshStandardMaterial({color:0x1c1f24,roughness:.85});
+  const addF=(geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;figure.add(o);return o};
+  for(const x of[-.075,.075])addF(new THREE.CylinderGeometry(.06,.065,.88,12),pants,x,.44,0);
+  addF(new THREE.CylinderGeometry(.17,.14,.58,14),shirt,0,1.17,0);
+  addF(new THREE.CylinderGeometry(.05,.05,.12,10),skin,0,1.52,0);
+  addF(new THREE.SphereGeometry(.115,16,16),skin,0,1.70,0).scale.y=1.12;                    // top of head at 1.83 m
+  for(const s of[-1,1])addF(new THREE.CylinderGeometry(.04,.045,.6,8),shirt,s*.21,1.13,0).rotation.z=s*.12;
+  const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');
+  x.fillStyle='#141b22';x.fillRect(0,0,256,64);x.fillStyle='#fff';x.font='bold 32px system-ui,sans-serif';x.textAlign='center';x.fillText('6 ft',128,44);
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t}));sp.position.set(0,2.02,0);sp.scale.set(.55,.14,1);figure.add(sp)}
+
+/* ---------- camera presets: absolute target t and position p, designed at 16:10.
+   Narrow screens: move back up to `max` times, then widen the fov for the rest (keeps the camera inside the fence). ---------- */
+const VIEWS={
+  deck:{t:[.6,2.1,2.6],p:[12.0,2.3,14.2],a:1.5,max:1.15},
+  house:{t:[-.6,3.1,-2.4],p:[11.4,2.9,16.4],a:1.15,max:1.05},
+  aerial:{t:[0,0,2.2],p:[15.2,24.4,19.4],a:1.3,max:2},
+  free:{t:[0,1.6,3.5],p:[-10,6,14],a:1.4,max:1.6}
+};
+function fit(P){const need=Math.max(1,P.a/camera.aspect),d=Math.min(need,P.max);
+  return{d,fov:THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(THREE.MathUtils.degToRad(FOV/2))*need/d))}}
+
+/* ---------- state ---------- */
+const S={state:'after',mode:'day',view:'deck',figure:false};
+let booted=false,dirty=true,tween=null;
+const press=(k,v)=>document.querySelectorAll(`#tools [data-k="${k}"]`).forEach(b=>{if(b.dataset.v)b.setAttribute('aria-pressed',b.dataset.v===v?'true':'false')});
+function sync(){if(!booted)return;try{const u=new URL(location.href);u.searchParams.set('state',S.state);u.searchParams.set('mode',S.mode);u.searchParams.set('view',S.view);history.replaceState(history.state,'',u)}catch(_){}}
+function applyLights(){const m=MODES[S.mode],on=S.state==='after'?1:0;
+  for(const l of strL)l.intensity=m.string*on;fireL.intensity=m.fire*on;sconceL.intensity=m.sconce;flames.visible=on&&m.fire>0;dirty=true}
+function setState(s){if(s!=='before'&&s!=='after')return false;S.state=s;afterG.visible=s==='after';beforeG.visible=s==='before';
+  figure.position.y=s==='after'?.04:0;$('finishes').hidden=s!=='after';applyLights();press('state',s);sync();return true}
+function setMode(n){const m=MODES[n];if(!m)return false;S.mode=n;
+  sky.material.map=m.sky;scene.fog.color.setHex(m.fog);scene.fog.near=m.fogNear;scene.fog.far=m.fogFar;
+  sun.color.setHex(m.sun.color);sun.intensity=m.sun.intensity;sun.position.copy(sun.target.position).add(new V(...m.sun.dir).setLength(40));
+  hemi.color.setHex(m.hemi.sky);hemi.groundColor.setHex(m.hemi.ground);hemi.intensity=m.hemi.intensity;
+  scene.environmentIntensity=m.env;renderer.toneMappingExposure=m.exposure;
+  glass.emissiveIntensity=m.glass;bulbMat.emissiveIntensity=m.bulbs;lanternMat.emissiveIntensity=m.lantern;
+  applyLights();press('mode',n);sync();return true}
+function place(p,t,fov){camera.position.copy(p);controls.target.copy(t);camera.fov=fov;camera.updateProjectionMatrix();controls.update()}
+function setView(v,animate){const P=VIEWS[v];if(!P)return false;S.view=v;const f=fit(P),t=new V(...P.t),p=new V(...P.p).sub(t).multiplyScalar(f.d).add(t);
+  if(animate&&!reduceMotion.matches)tween={s:performance.now(),p0:camera.position.clone(),q0:controls.target.clone(),f0:camera.fov,p,t,f:f.fov};
+  else{tween=null;place(p,t,f.fov)}
+  press('view',v);sync();dirty=true;return true}
+function setFigure(on){S.figure=!!on;figure.visible=S.figure;$('scaleTag').hidden=!S.figure;
+  document.querySelector('[data-k="figure"]').setAttribute('aria-pressed',S.figure?'true':'false');dirty=true}
+function setStain(id){const f=STAINS.find(s=>s.id===id);if(!f)return false;deckMat.color.setHex(f.color);
+  document.querySelectorAll('#finishes .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id?'true':'false'));dirty=true;return true}
+for(const f of STAINS){const b=document.createElement('button');b.className='chip';b.dataset.id=f.id;b.title=f.name;
+  b.setAttribute('aria-label',f.name+' deck stain');b.setAttribute('aria-pressed',f===STAINS[0]?'true':'false');b.style.background=hex(f.color);
+  b.onclick=()=>setStain(f.id);$('finishes').append(b)}
+$('tools').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const k=b.dataset.k,v=b.dataset.v;
+  if(k==='state')setState(v);else if(k==='mode')setMode(v);else if(k==='view')setView(v,true);
+  else if(k==='reset')setView('deck',true);else if(k==='figure')setFigure(!S.figure)});
+controls.addEventListener('start',()=>{tween=null;if(S.view!=='free'){S.view='free';press('view','free');sync()}});
+controls.addEventListener('change',()=>{dirty=true});
+
+function size(){const w=stage.clientWidth,h=stage.clientHeight;if(w<2||h<2)return;renderer.setSize(w,h,true);camera.aspect=w/h;
+  if(S.view!=='free'&&!tween)setView(S.view);else camera.updateProjectionMatrix();dirty=true}
+
+/* ---------- startup: read the URL before the first render ---------- */
+const Q=new URLSearchParams(location.search);
+size();setState(Q.get('state')||'after')||setState('after');setMode(Q.get('mode')||'day')||setMode('day');
+setFigure(Q.get('figure')==='1');setView(Q.get('view')||'deck')||setView('deck');
+booted=true;new ResizeObserver(size).observe(stage);
+
+/* ---------- render loop: renders only when something changed (keeps phones cool) ---------- */
+const tMin=new V(-14,.2,-10),tMax=new V(14,8,18),tmp=new V(),clock=new THREE.Clock();
+renderer.setAnimationLoop(()=>{
+  const t=clock.getElapsedTime();
+  if(tween){const k=Math.min(1,(performance.now()-tween.s)/900),e=k*k*(3-2*k);
+    camera.position.lerpVectors(tween.p0,tween.p,e);controls.target.lerpVectors(tween.q0,tween.t,e);camera.fov=tween.f0+(tween.f-tween.f0)*e;camera.updateProjectionMatrix();
+    if(k>=1)tween=null;dirty=true}
+  if(controls.update())dirty=true;
+  tmp.copy(controls.target).clamp(tMin,tMax).sub(controls.target);                       // no panning below ground or off the lot
+  if(tmp.lengthSq()>0){controls.target.add(tmp);camera.position.add(tmp);dirty=true}
+  if(camera.position.y<.3){camera.position.y=.3;dirty=true}
+  if(flames.visible&&!reduceMotion.matches){const fl=Math.sin(t*13)*.25+Math.sin(t*7.3)*.2;fireL.intensity=MODES[S.mode].fire*(1+fl*.45);
+    flames.children.forEach((f,i)=>f.scale.set(1,.8+.25*Math.sin(t*(6+i)+i*2),1));dirty=true}
+  if(!dirty)return;
+  sky.position.copy(camera.position);renderer.render(scene,camera);dirty=false;window.ready=true;
+});
+window.demo={setState,setMode,setView,setFigure,setStain,camera,controls,scene,renderer,MODES,VIEWS,get state(){return{...S}},get ready(){return window.ready===true}};
+</script>
+</body>
+</html>

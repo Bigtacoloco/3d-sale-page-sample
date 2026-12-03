@@ -11,6 +11,9 @@ drawn in code. Nothing is for sale. The prices are sample prices. The pages make
   4 finish chips (Cardinal red, Black, Forest green, Galvanized) and a 6 ft size figure you can turn off.
   Textures are drawn on a canvas when the page loads. There are no image, HDR or model files.
 - `smoker/`, `hauler/`, `shed/`: three more made-up samples.
+- `deck/`: a made-up small home with a backyard deck, paver patio and fire pit. It has 4 deck-stain chips,
+  an evening-lights view, take-it-apart, a 6 ft size figure and tap-a-part labels. All textures (wood, siding,
+  shingles, pavers, stone, grass, mulch) are drawn on a canvas at load. It supports embed mode the same way.
 
 ## Embed mode
 
