@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sample 3D sale page: offset smoker cooker</title>
+<meta name="description" content="A demonstration 3D sale page. The product is made up and is not for sale.">
+<script>
+/* ===== EDIT ME: everything a new listing changes, except the model ===== */
+window.LISTING = {
+ "title": "Samplecraft RS-24 Offset Smoker",
+ "sub": "24 in barrel cooker with firebox, on a steel cart",
+ "price": "$2,650",
+ "priceNote": "sample price",
+ "contact": "",
+ "specs": [
+  [
+   "Cook chamber",
+   "24 in diameter x 48 in long, 1/4 in steel"
+  ],
+  [
+   "Firebox",
+   "Side firebox with draft door"
+  ],
+  [
+   "Cook grate",
+   "Full-length, about 700 sq in"
+  ],
+  [
+   "Stack",
+   "3 in round stack with damper"
+  ],
+  [
+   "Cart",
+   "Steel frame, two wheels, bottom shelf"
+  ],
+  [
+   "Condition",
+   "Made-up sample"
+  ]
+ ],
+ "parts": {
+  "chamber": [
+   "Cook chamber",
+   "Heavy steel barrel that holds the food and the heat."
+  ],
+  "lid": [
+   "Lid",
+   "Hinged lid with a handle and a temperature gauge."
+  ],
+  "grate": [
+   "Cook grate",
+   "Steel grate inside the chamber."
+  ],
+  "firebox": [
+   "Firebox",
+   "Side box where the wood burns; smoke and heat flow into the chamber."
+  ],
+  "stack": [
+   "Smoke stack",
+   "Pulls smoke across the food and out the top. The damper sets the draw."
+  ],
+  "cart": [
+   "Cart and shelf",
+   "Welded frame, a lower shelf for wood and tools."
+  ],
+  "wheels": [
+   "Wheels",
+   "Two rubber wheels so one person can roll it."
+  ]
+ }
+};
+</script>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,"Segoe UI",Arial,sans-serif;color:#10151a;background:#f2f4f6}
+.note{background:#f59e0b;padding:6px 16px;font-weight:700;text-align:center}
+header{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between;background:#141b22;color:#fff;padding:12px 20px}
+h1{font-size:1.4rem;margin:0}header p{margin:0;color:#c3ccd5}.price{font-size:1.8rem;font-weight:800;color:#f59e0b}.price small{font-size:.8rem;color:#c3ccd5;margin-left:6px}
+#stage{position:relative;height:68vh;min-height:360px;background:#dfe5ea}canvas{display:block;touch-action:none}
+#tools{position:absolute;left:10px;bottom:10px;right:10px;display:flex;flex-wrap:wrap;gap:8px}
+button,.cta{font:600 .95rem system-ui,sans-serif;padding:10px 14px;border-radius:10px;border:1px solid #b9c2cb;background:#fff;color:#10151a;cursor:pointer;text-decoration:none}
+button[aria-pressed=true]{background:#9a3412;color:#fff;border-color:#173ea6}
+:focus-visible{outline:3px solid #d97706;outline-offset:2px}
+#card{position:absolute;top:10px;left:10px;max-width:280px;background:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 4px 18px #0003}
+#card[hidden]{display:none}#card h2{font-size:1rem;margin:0 0 4px}#card p{margin:0}
+#hint{position:absolute;top:10px;right:10px;background:#141b22cc;color:#fff;border-radius:20px;padding:4px 12px;font-size:.85rem;pointer-events:none}
+main{max-width:860px;margin:auto;padding:16px}.row{display:flex;flex-wrap:wrap;gap:8px}
+table{border-collapse:collapse;width:100%;background:#fff}th,td{text-align:left;padding:9px 12px;border-bottom:1px solid #e2e6ea}th{width:30%}
+.cta{display:inline-block;background:#0b7a37;border-color:#0b7a37;color:#fff;margin-top:14px}
+@media(max-width:600px){#hint{display:none}#stage{height:62vh}button{padding:8px 10px;font-size:.85rem}}
+</style>
+</head>
+<body>
+<div class="note">SAMPLE PAGE: this offset smoker cooker is made up. Nothing here is for sale.</div>
+<header><div><h1 id="title"></h1><p id="sub"></p></div><div class="price" id="price"></div></header>
+<div id="stage">
+  <div id="hint">Drag to spin · scroll or pinch to zoom · tap a part</div>
+  <div id="card" hidden aria-live="polite"><h2></h2><p></p></div>
+  <div id="tools">
+    <button id="act" aria-pressed="false">x</button>
+    <button id="apart" aria-pressed="false">Take it apart</button>
+    <button id="spin" aria-pressed="false">Auto-spin</button>
+    <button id="reset">Reset view</button>
+  </div>
+</div>
+<main>
+  <h2>Parts</h2><div class="row" id="parts"></div>
+  <h2>Details</h2><table id="specs"></table>
+  <p>A real listing shows the seller's own photos here. The 3D model is a drawing, not proof of condition.</p>
+  <div id="contact"></div>
+</main>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script>
+/* page text works even if 3D fails to load */
+(function(){const L=window.LISTING,$=id=>document.getElementById(id);
+$('title').textContent=L.title;$('sub').textContent=L.sub;$('price').textContent=L.price;
+const s=document.createElement('small');s.textContent=L.priceNote;$('price').append(s);
+for(const [k,v] of L.specs){const r=$('specs').insertRow(),h=document.createElement('th');h.scope='row';h.textContent=k;r.append(h);r.insertCell().textContent=v}
+if(L.contact){const a=document.createElement('a');a.className='cta';a.href=L.contact.includes(':')?L.contact:'mailto:'+L.contact;a.textContent='Contact the seller';$('contact').append(a)}
+for(const [id,[name]] of Object.entries(L.parts)){const b=document.createElement('button');b.textContent=name;b.dataset.part=id;$('parts').append(b)}
+addEventListener('error',e=>{if(e.target.tagName==='SCRIPT'||!window.ready){$('hint').textContent='3D view could not load on this device'}},true);
+})();
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+
+const $=id=>document.getElementById(id),stage=$('stage'),L=window.LISTING;
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.domElement.setAttribute('aria-label','3D model of the offset smoker cooker. Use the part buttons below for descriptions.');
+stage.prepend(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xdfe5ea);scene.fog=new THREE.Fog(0xdfe5ea,16,34);
+scene.environment=new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.6;
+const camera=new THREE.PerspectiveCamera(38,1,.1,100),controls=new OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;controls.maxPolarAngle=1.52;controls.minDistance=2.5;controls.maxDistance=18;controls.autoRotateSpeed=1.2;
+const sun=new THREE.DirectionalLight(0xffffff,1.8);sun.position.set(4,8,5);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-6,right:6,top:6,bottom:-6});sun.shadow.bias=-.0004;scene.add(sun);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(80,80),new THREE.MeshStandardMaterial({color:0xc9cbc6,roughness:1}));
+ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+
+const mat=(color,metalness=.4,roughness=.45)=>new THREE.MeshStandardMaterial({color,metalness,roughness});
+const red=mat(0x9d1c1f,.35,.35),black=mat(0x17191c),rubber=mat(0x111111,0,.9),steel=mat(0xb9bec4,.9,.3),floor=mat(0x555a60,.7,.55),amber=new THREE.MeshStandardMaterial({color:0xff3b1f,emissive:0x661000}),tarpM=mat(0x1f3d2b,0,.8),gravelM=mat(0x8d8378,0,1);
+
+const parts={},picks=[];
+function part(id,parent,offset){const g=new THREE.Group();g.userData={id,home:g.position.clone(),offset:new THREE.Vector3(...offset)};parent.add(g);(parts[id]??=[]).push(g);return g}
+function add(g,geo,m,x,y,z){const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;g.add(o);picks.push(o);return o}
+const box=(g,w,h,d,m,x,y,z)=>add(g,new RoundedBoxGeometry(w,h,d,2,Math.min(w,h,d)*.18),m,x,y,z);
+function rod(g,a,b,r,m){const o=add(g,new THREE.CylinderGeometry(r,r,1,16),m,0,0,0);span(o,new THREE.Vector3(...a),new THREE.Vector3(...b));return o}
+function span(o,a,b){const d=b.clone().sub(a);o.position.copy(a).addScaledVector(d,.5);o.scale.y=d.length();o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize())}
+
+const R=.42,LC=1.7,CY=1.1;
+const paint=mat(0x24272b,.55,.45),paint2=mat(0x2f3338,.55,.4),hot=new THREE.MeshStandardMaterial({color:0x666a70,metalness:.9,roughness:.35}),wood=mat(0x6b4a2b,0,.9);
+const dbl=m=>{const c=m.clone();c.side=THREE.DoubleSide;return c};
+const pipe=(g,len,r,m,upper)=>{const o=add(g,new THREE.CylinderGeometry(r,r,len,48,1,true,upper?0:Math.PI,Math.PI),dbl(m),0,0,0);o.rotation.z=Math.PI/2;return o};
+const chamber=part('chamber',scene,[0,.35,0]);
+const lo=pipe(chamber,LC,R,paint,false);lo.position.set(0,CY,0);
+for(const s of[-1,1]){const e=add(chamber,new THREE.CircleGeometry(R,40,Math.PI,Math.PI),dbl(paint),s*LC/2,CY,0);e.rotation.y=Math.PI/2}
+for(const s of[-1,1]){const r=add(chamber,new THREE.TorusGeometry(R+.01,.025,8,48),hot,s*LC/2,CY,0);r.rotation.y=Math.PI/2}
+const lidP=part('lid',scene,[0,.9,-.3]);
+const pivot=new THREE.Group();pivot.position.set(0,CY,-R);lidP.add(pivot);
+{const up=add(pivot,new THREE.CylinderGeometry(R,R,LC,48,1,true,0,Math.PI),dbl(paint),0,0,R);up.rotation.z=Math.PI/2;
+ for(const s of[-1,1]){const e=add(pivot,new THREE.CircleGeometry(R,40,0,Math.PI),dbl(paint),s*LC/2,0,R);e.rotation.y=Math.PI/2;e.rotation.z=0}
+ const hy=.08;for(const x of[-.3,.3])rod(pivot,[x,.0,2*R+.0],[x,hy,2*R+.07],.015,hot);rod(pivot,[-.3,hy,2*R+.07],[.3,hy,2*R+.07],.02,hot);
+ const dial=add(pivot,new THREE.CylinderGeometry(.05,.05,.03,24),mat(0xe8e8e8,.2,.4),.5,R*.98,R+.12);dial.rotation.x=0.15;
+ add(pivot,new THREE.CylinderGeometry(.015,.015,.02,8),mat(0xff0000),.5,R*.98+.015,R+.12)}
+const grate=part('grate',scene,[0,.9,0]);
+box(grate,LC-.1,.025,2*R-.12,hot,0,CY-.08,0);for(let x=-.7;x<=.7;x+=.14)box(grate,.015,.03,2*R-.12,steel,x,CY-.06,0);
+const fire=part('firebox',scene,[-.9,0,0]);
+box(fire,.7,.62,.62,paint2,-LC/2-.35,CY-.1,0);box(fire,.74,.05,.66,hot,-LC/2-.35,CY+.22,0);
+box(fire,.02,.36,.46,paint,-LC/2-.35,CY-.12,.32);rod(fire,[-LC/2-.5,CY-.1,.34],[-LC/2-.22,CY-.1,.34],.014,hot);
+rod(fire,[-LC/2,CY-.18,0],[-LC/2-.04,CY-.18,0],.12,paint);
+const glow=new THREE.Mesh(new THREE.BoxGeometry(.4,.04,.4),new THREE.MeshStandardMaterial({color:0xff6a00,emissive:0xff4500,emissiveIntensity:1.5}));glow.position.set(-LC/2-.35,CY-.35,0);fire.add(glow);
+const stack=part('stack',scene,[.25,.8,0]);
+rod(stack,[LC/2-.25,CY+R-.02,0],[LC/2-.25,CY+R+.75,0],.07,paint);rod(stack,[LC/2-.25,CY+R+.75,0],[LC/2-.25,CY+R+.78,0],.1,hot);
+box(stack,.18,.03,.18,hot,LC/2-.25,CY+R+.45,0);
+const cart=part('cart',scene,[0,-.5,0]);
+for(const x of[-.7,.7])for(const z of[-.36,.36])rod(cart,[x,.08,z],[x,CY-R+.04,z*.9],.03,black);
+for(const z of[-.36,.36])rod(cart,[-.7,CY-R+.1,z],[.7,CY-R+.1,z],.03,black);
+box(cart,1.5,.04,.8,black,0,.38,0);for(let x=-.65;x<=.7;x+=.13)box(cart,.1,.03,.76,wood,x,.41,0);
+rod(cart,[-.7,.08,-.4],[-.7,.08,.4],.02,black);
+const wheels=part('wheels',scene,[0,-.1,1.1]);
+for(const s of[-1,1]){const h=new THREE.Group();h.position.set(.7,.2,s*.5);wheels.add(h);
+  add(h,new THREE.TorusGeometry(.14,.06,14,32),rubber,0,0,0);const rm=add(h,new THREE.CylinderGeometry(.1,.1,.09,24),steel,0,0,0);rm.rotation.x=Math.PI/2}
+rod(wheels,[.7,.2,-.5],[.7,.2,.5],.02,black);
+const puffs=Array.from({length:9},(_,i)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.09,12,10),new THREE.MeshStandardMaterial({color:0xcfcfcf,transparent:true,opacity:.35,roughness:1}));scene.add(m);return m});
+const M={view:{target:[0,1.15,0],cam:[-2.6,1.9,3.3]},on:'Open the lid',off:'Close the lid',
+anim(lift,t){pivot.rotation.x=-THREE.MathUtils.smoothstep(lift,0,1)*1.35;
+ puffs.forEach((p,i)=>{const k=(t*.25+i/9)%1;p.position.set(LC/2-.25+k*.25*Math.sin(i),CY+R+.82+k*1.2,Math.sin(i*2)*.08*k);p.scale.setScalar(.6+k*2.2);p.material.opacity=.4*(1-k)});}};
+
+/* ---------- interaction ---------- */
+let lift=0,want=0,apart=0,wantApart=0,sel=null,zoom=1;
+const helper=new THREE.Box3Helper(new THREE.Box3(),0x1d4ed8);helper.visible=false;scene.add(helper);
+function select(id){sel=id;const c=$('card');c.hidden=!id;helper.visible=!!id;
+  if(id){c.querySelector('h2').textContent=L.parts[id][0];c.querySelector('p').textContent=L.parts[id][1]}}
+const toggle=(id,fn)=>$(id).onclick=e=>{const on=e.target.getAttribute('aria-pressed')!=='true';e.target.setAttribute('aria-pressed',on);fn(on)};
+$('act').textContent=M.on;
+toggle('act',on=>{want=+on;$('act').textContent=on?M.off:M.on});
+toggle('apart',on=>wantApart=+on);toggle('spin',on=>controls.autoRotate=on);
+function reset(){controls.target.set(...M.view.target);const far=Math.max(1,1.45/camera.aspect);camera.position.set(...M.view.cam).multiplyScalar(far*zoom).add(controls.target)}
+$('reset').onclick=()=>{for(const id of['act','apart','spin'])if($(id).getAttribute('aria-pressed')==='true')$(id).click();select(null);reset()};
+$('parts').onclick=e=>{const id=e.target.dataset.part;if(id){select(id);stage.scrollIntoView({behavior:'smooth'})}};
+let down;const ray=new THREE.Raycaster();
+renderer.domElement.onpointerdown=e=>down=[e.clientX,e.clientY];
+renderer.domElement.onpointerup=e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;
+  const r=renderer.domElement.getBoundingClientRect();
+  ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),camera);
+  let o=ray.intersectObjects(picks.filter(p=>p.visible),false)[0]?.object;while(o&&!o.userData.id)o=o.parent;select(o?.userData.id??null)};
+function size(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}
+addEventListener('resize',size);size();reset();
+const clock=new THREE.Clock(),ease=(v,t,step)=>v+Math.sign(t-v)*Math.min(Math.abs(t-v),step);
+renderer.setAnimationLoop(()=>{
+  const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
+  apart=ease(apart,wantApart,dt*1.2);lift=ease(lift,want&&!wantApart?1:0,dt*.35);
+  M.anim(lift,t,dt);
+  for(const list of Object.values(parts))for(const g of list)g.position.copy(g.userData.home).addScaledVector(g.userData.offset,apart);
+  if(sel){helper.box.makeEmpty();for(const g of parts[sel])helper.box.expandByObject(g)}
+  controls.update();renderer.render(scene,camera);window.ready=true;
+});
+window.demo={select}; // used by the screen-recording script
+</script>
+</body>
+</html>

@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sample 3D sale page: car hauler trailer</title>
+<meta name="description" content="A demonstration 3D sale page. The product is made up and is not for sale.">
+<script>
+/* ===== EDIT ME: everything a new listing changes, except the model ===== */
+window.LISTING = {
+ "title": "Samplecraft CH-18 Car Hauler",
+ "sub": "18 ft open car hauler, tandem axle, slide-in ramps",
+ "price": "$6,950",
+ "priceNote": "sample price",
+ "contact": "",
+ "specs": [
+  [
+   "Deck",
+   "18 ft long x 82 in wide, treated planks"
+  ],
+  [
+   "Frame",
+   "Steel channel, 2-5/16 in ball coupler"
+  ],
+  [
+   "Axles",
+   "Two 3,500 lb, electric brakes"
+  ],
+  [
+   "Ramps",
+   "Two 5 ft ramps, stow upright at the rear"
+  ],
+  [
+   "Tie-downs",
+   "Six D-rings welded to the frame"
+  ],
+  [
+   "Condition",
+   "Made-up sample"
+  ]
+ ],
+ "parts": {
+  "frame": [
+   "Frame",
+   "Two steel channel rails with cross members under the deck."
+  ],
+  "deck": [
+   "Deck",
+   "Treated planks across the frame."
+  ],
+  "wheels": [
+   "Axles and tires",
+   "Tandem axles, four tires."
+  ],
+  "fenders": [
+   "Fenders",
+   "Steel fenders over each wheel."
+  ],
+  "ramps": [
+   "Loading ramps",
+   "Two ramps that drop down for loading and stand up for travel."
+  ],
+  "tongue": [
+   "Tongue and coupler",
+   "A-frame tongue with ball coupler, jack and safety chains."
+  ],
+  "rings": [
+   "D-ring tie-downs",
+   "Welded rings to strap the vehicle down."
+  ]
+ }
+};
+</script>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,"Segoe UI",Arial,sans-serif;color:#10151a;background:#f2f4f6}
+.note{background:#38bdf8;padding:6px 16px;font-weight:700;text-align:center}
+header{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between;background:#141b22;color:#fff;padding:12px 20px}
+h1{font-size:1.4rem;margin:0}header p{margin:0;color:#c3ccd5}.price{font-size:1.8rem;font-weight:800;color:#38bdf8}.price small{font-size:.8rem;color:#c3ccd5;margin-left:6px}
+#stage{position:relative;height:68vh;min-height:360px;background:#dfe5ea}canvas{display:block;touch-action:none}
+#tools{position:absolute;left:10px;bottom:10px;right:10px;display:flex;flex-wrap:wrap;gap:8px}
+button,.cta{font:600 .95rem system-ui,sans-serif;padding:10px 14px;border-radius:10px;border:1px solid #b9c2cb;background:#fff;color:#10151a;cursor:pointer;text-decoration:none}
+button[aria-pressed=true]{background:#0f4c81;color:#fff;border-color:#173ea6}
+:focus-visible{outline:3px solid #d97706;outline-offset:2px}
+#card{position:absolute;top:10px;left:10px;max-width:280px;background:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 4px 18px #0003}
+#card[hidden]{display:none}#card h2{font-size:1rem;margin:0 0 4px}#card p{margin:0}
+#hint{position:absolute;top:10px;right:10px;background:#141b22cc;color:#fff;border-radius:20px;padding:4px 12px;font-size:.85rem;pointer-events:none}
+main{max-width:860px;margin:auto;padding:16px}.row{display:flex;flex-wrap:wrap;gap:8px}
+table{border-collapse:collapse;width:100%;background:#fff}th,td{text-align:left;padding:9px 12px;border-bottom:1px solid #e2e6ea}th{width:30%}
+.cta{display:inline-block;background:#0b7a37;border-color:#0b7a37;color:#fff;margin-top:14px}
+@media(max-width:600px){#hint{display:none}#stage{height:62vh}button{padding:8px 10px;font-size:.85rem}}
+</style>
+</head>
+<body>
+<div class="note">SAMPLE PAGE: this car hauler trailer is made up. Nothing here is for sale.</div>
+<header><div><h1 id="title"></h1><p id="sub"></p></div><div class="price" id="price"></div></header>
+<div id="stage">
+  <div id="hint">Drag to spin · scroll or pinch to zoom · tap a part</div>
+  <div id="card" hidden aria-live="polite"><h2></h2><p></p></div>
+  <div id="tools">
+    <button id="act" aria-pressed="false">x</button>
+    <button id="apart" aria-pressed="false">Take it apart</button>
+    <button id="spin" aria-pressed="false">Auto-spin</button>
+    <button id="reset">Reset view</button>
+  </div>
+</div>
+<main>
+  <h2>Parts</h2><div class="row" id="parts"></div>
+  <h2>Details</h2><table id="specs"></table>
+  <p>A real listing shows the seller's own photos here. The 3D model is a drawing, not proof of condition.</p>
+  <div id="contact"></div>
+</main>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script>
+/* page text works even if 3D fails to load */
+(function(){const L=window.LISTING,$=id=>document.getElementById(id);
+$('title').textContent=L.title;$('sub').textContent=L.sub;$('price').textContent=L.price;
+const s=document.createElement('small');s.textContent=L.priceNote;$('price').append(s);
+for(const [k,v] of L.specs){const r=$('specs').insertRow(),h=document.createElement('th');h.scope='row';h.textContent=k;r.append(h);r.insertCell().textContent=v}
+if(L.contact){const a=document.createElement('a');a.className='cta';a.href=L.contact.includes(':')?L.contact:'mailto:'+L.contact;a.textContent='Contact the seller';$('contact').append(a)}
+for(const [id,[name]] of Object.entries(L.parts)){const b=document.createElement('button');b.textContent=name;b.dataset.part=id;$('parts').append(b)}
+addEventListener('error',e=>{if(e.target.tagName==='SCRIPT'||!window.ready){$('hint').textContent='3D view could not load on this device'}},true);
+})();
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+
+const $=id=>document.getElementById(id),stage=$('stage'),L=window.LISTING;
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.domElement.setAttribute('aria-label','3D model of the car hauler trailer. Use the part buttons below for descriptions.');
+stage.prepend(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xdfe5ea);scene.fog=new THREE.Fog(0xdfe5ea,16,34);
+scene.environment=new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.6;
+const camera=new THREE.PerspectiveCamera(38,1,.1,100),controls=new OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;controls.maxPolarAngle=1.52;controls.minDistance=2.5;controls.maxDistance=18;controls.autoRotateSpeed=1.2;
+const sun=new THREE.DirectionalLight(0xffffff,1.8);sun.position.set(4,8,5);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-6,right:6,top:6,bottom:-6});sun.shadow.bias=-.0004;scene.add(sun);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(80,80),new THREE.MeshStandardMaterial({color:0xc9cbc6,roughness:1}));
+ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+
+const mat=(color,metalness=.4,roughness=.45)=>new THREE.MeshStandardMaterial({color,metalness,roughness});
+const red=mat(0x9d1c1f,.35,.35),black=mat(0x17191c),rubber=mat(0x111111,0,.9),steel=mat(0xb9bec4,.9,.3),floor=mat(0x555a60,.7,.55),amber=new THREE.MeshStandardMaterial({color:0xff3b1f,emissive:0x661000}),tarpM=mat(0x1f3d2b,0,.8),gravelM=mat(0x8d8378,0,1);
+
+const parts={},picks=[];
+function part(id,parent,offset){const g=new THREE.Group();g.userData={id,home:g.position.clone(),offset:new THREE.Vector3(...offset)};parent.add(g);(parts[id]??=[]).push(g);return g}
+function add(g,geo,m,x,y,z){const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;g.add(o);picks.push(o);return o}
+const box=(g,w,h,d,m,x,y,z)=>add(g,new RoundedBoxGeometry(w,h,d,2,Math.min(w,h,d)*.18),m,x,y,z);
+function rod(g,a,b,r,m){const o=add(g,new THREE.CylinderGeometry(r,r,1,16),m,0,0,0);span(o,new THREE.Vector3(...a),new THREE.Vector3(...b));return o}
+function span(o,a,b){const d=b.clone().sub(a);o.position.copy(a).addScaledVector(d,.5);o.scale.y=d.length();o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize())}
+
+const deckM=mat(0x8a6a45,0,.9),blue=mat(0x174a7c,.35,.4);
+const frame=part('frame',scene,[0,-.45,0]);
+for(const z of[-.82,.82])box(frame,5.3,.16,.09,black,0,.52,z);
+for(let x=-2.5;x<=2.5;x+=.55)box(frame,.08,.09,1.72,black,x,.5,0);
+const deck=part('deck',scene,[0,.6,0]);
+for(let x=-2.55;x<2.6;x+=.3)box(deck,.28,.05,1.95,deckM,x,.62,0);
+for(const z of[-1,1])box(deck,5.3,.07,.07,black,0,.66,z*.98);
+const rings=part('rings',scene,[0,0,0]);
+for(const x of[-2,-.8,.8])for(const z of[-1,1]){const t=add(rings,new THREE.TorusGeometry(.05,.012,8,16),steel,x,.69,z*.98);t.rotation.x=Math.PI/2}
+const wheels=part('wheels',scene,[0,-.1,1.2]),fend=part('fenders',scene,[0,.5,1.2]);
+for(const s of[-1,1]){
+  for(const x of[-.3,.55]){const h=new THREE.Group();h.position.set(x,.37,s*1.15);wheels.add(h);
+    add(h,new THREE.TorusGeometry(.26,.1,18,40),rubber,0,0,0);const rim=add(h,new THREE.CylinderGeometry(.18,.18,.14,32),steel,0,0,0);rim.rotation.x=Math.PI/2;
+    for(let i=0;i<5;i++){const a=i*Math.PI*2/5;add(h,new THREE.SphereGeometry(.018,8,8),black,Math.cos(a)*.1,Math.sin(a)*.1,s*.075)}
+    rod(wheels,[x,.37,0],[x,.37,s*1.1],.03,black)}
+  const shape=[[-.8,.55],[-.62,.78],[.88,.78],[1.05,.55]];
+  for(let i=0;i<3;i++){const[a,b]=[shape[i],shape[i+1]],dx=b[0]-a[0],dy=b[1]-a[1];box(fend,Math.hypot(dx,dy),.04,.32,blue,(a[0]+b[0])/2,(a[1]+b[1])/2,s*1.27).rotation.z=Math.atan2(dy,dx)}}
+const tongue=part('tongue',scene,[1.2,0,0]);
+for(const s of[-1,1])rod(tongue,[2.5,.52,s*.8],[3.7,.52,s*.05],.055,black);
+box(tongue,.3,.12,.14,steel,3.78,.52,0);add(tongue,new THREE.SphereGeometry(.07,16,16),black,3.9,.5,0);
+rod(tongue,[3.35,.0,0],[3.35,.45,0],.04,steel);box(tongue,.22,.03,.22,black,3.35,.02,0);
+for(let i=0;i<6;i++){const c=add(tongue,new THREE.TorusGeometry(.035,.009,8,16),steel,3.1+i*.045,.46-Math.sin(i/5*Math.PI)*.15,.12);c.rotation.y=i%2*Math.PI/2}
+const lamps=part('frame',scene,[0,-.45,0]);for(const z of[-.9,.9])box(lamps,.05,.08,.18,new THREE.MeshStandardMaterial({color:0xff3b1f,emissive:0x661000}),-2.66,.55,z);
+const ramps=part('ramps',scene,[-1,0,0]),rp=[];
+for(const s of[-1,1]){const p=new THREE.Group();p.position.set(-2.66,.64,s*.55);ramps.add(p);rp.push(p);
+  box(p,1.55,.05,.5,steel,-.775,0,0);for(const z of[-.22,.22])box(p,1.55,.09,.04,black,-.775,.03,z);for(let x=-.2;x>-1.5;x-=.2)box(p,.03,.02,.48,black,x,.035,0)}
+const M={view:{target:[-.2,.5,0],cam:[-4.3,2.6,4.5]},on:'Drop the ramps',off:'Stow the ramps',
+anim(lift){const a=-1.4+1.8*THREE.MathUtils.smoothstep(lift,0,1);for(const p of rp)p.rotation.z=a}};
+
+/* ---------- interaction ---------- */
+let lift=0,want=0,apart=0,wantApart=0,sel=null,zoom=1;
+const helper=new THREE.Box3Helper(new THREE.Box3(),0x1d4ed8);helper.visible=false;scene.add(helper);
+function select(id){sel=id;const c=$('card');c.hidden=!id;helper.visible=!!id;
+  if(id){c.querySelector('h2').textContent=L.parts[id][0];c.querySelector('p').textContent=L.parts[id][1]}}
+const toggle=(id,fn)=>$(id).onclick=e=>{const on=e.target.getAttribute('aria-pressed')!=='true';e.target.setAttribute('aria-pressed',on);fn(on)};
+$('act').textContent=M.on;
+toggle('act',on=>{want=+on;$('act').textContent=on?M.off:M.on});
+toggle('apart',on=>wantApart=+on);toggle('spin',on=>controls.autoRotate=on);
+function reset(){controls.target.set(...M.view.target);const far=Math.max(1,1.45/camera.aspect);camera.position.set(...M.view.cam).multiplyScalar(far*zoom).add(controls.target)}
+$('reset').onclick=()=>{for(const id of['act','apart','spin'])if($(id).getAttribute('aria-pressed')==='true')$(id).click();select(null);reset()};
+$('parts').onclick=e=>{const id=e.target.dataset.part;if(id){select(id);stage.scrollIntoView({behavior:'smooth'})}};
+let down;const ray=new THREE.Raycaster();
+renderer.domElement.onpointerdown=e=>down=[e.clientX,e.clientY];
+renderer.domElement.onpointerup=e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;
+  const r=renderer.domElement.getBoundingClientRect();
+  ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),camera);
+  let o=ray.intersectObjects(picks.filter(p=>p.visible),false)[0]?.object;while(o&&!o.userData.id)o=o.parent;select(o?.userData.id??null)};
+function size(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}
+addEventListener('resize',size);size();reset();
+const clock=new THREE.Clock(),ease=(v,t,step)=>v+Math.sign(t-v)*Math.min(Math.abs(t-v),step);
+renderer.setAnimationLoop(()=>{
+  const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
+  apart=ease(apart,wantApart,dt*1.2);lift=ease(lift,want&&!wantApart?1:0,dt*.35);
+  M.anim(lift,t,dt);
+  for(const list of Object.values(parts))for(const g of list)g.position.copy(g.userData.home).addScaledVector(g.userData.offset,apart);
+  if(sel){helper.box.makeEmpty();for(const g of parts[sel])helper.box.expandByObject(g)}
+  controls.update();renderer.render(scene,camera);window.ready=true;
+});
+window.demo={select}; // used by the screen-recording script
+</script>
+</body>
+</html>
